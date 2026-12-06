@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZP10 Mathe-Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Rechenheft: Karopapier, Tinte, Rotstift. Startseite = Missionen + Themenraster; Aufgabe = Blatt mit Heftrand + Werkzeugspalte */
+  --paper:#f4f6fa;--grid:#dfe6f1;--sheet:#ffffff;--text:#131a2c;--mut:#555f73;--line:#c9d3e3;
+  --ink:#1f3c8f;--on-ink:#ffffff;--ink-soft:#e7ecf8;--red:#c0302a;--margin:#ee8f8a;
+  --ok:#11703c;--ok-soft:#e1f1e7;--bad-soft:#fae6e4;
+  --f-disp:'Barlow Condensed','Arial Narrow','Roboto Condensed',system-ui,sans-serif;
+  --f-body:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#0e131b;--grid:#18202d;--sheet:#141b27;--text:#e6ebf4;--mut:#9ba7bb;--line:#2a3547;--ink:#a3b9ff;--on-ink:#0e131b;--ink-soft:#1c2843;--red:#ff7d70;--margin:#7d3d39;--ok:#62d597;--ok-soft:#12301f;--bad-soft:#381a18;color-scheme:dark}
+}
+:root[data-theme="dark"]{--paper:#0e131b;--grid:#18202d;--sheet:#141b27;--text:#e6ebf4;--mut:#9ba7bb;--line:#2a3547;--ink:#a3b9ff;--on-ink:#0e131b;--ink-soft:#1c2843;--red:#ff7d70;--margin:#7d3d39;--ok:#62d597;--ok-soft:#12301f;--bad-soft:#381a18;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--text);font:17px/1.5 var(--f-body);
+  background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--paper)}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;line-height:1.1;letter-spacing:.005em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.4rem,5vw,3.4rem)}
+h2{font-size:1.65rem}
+h3{font-size:1.3rem}
+p{margin:0}
+a{color:var(--ink)}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mut{color:var(--mut)}
+.small{font-size:.86rem}
+.eyebrow{display:block;font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);margin:0 0 6px}
+.wrap{max-width:1120px;margin:0 auto;padding-left:20px;padding-right:20px}
+.ic{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em;flex:none}
+
+/* Knöpfe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 18px;border:2px solid var(--ink);border-radius:6px;background:var(--sheet);color:var(--ink);font-weight:700;cursor:pointer;text-align:center}
+.btn:hover{background:var(--ink-soft)}
+.btn.pri{background:var(--ink);color:var(--on-ink)}
+.btn.pri:hover{filter:brightness(1.12)}
+.btn.small{min-height:36px;padding:4px 12px;font-size:.9rem}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.lnk{background:none;border:0;padding:6px 2px;color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* Kopf */
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:18px;padding-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{background:var(--ink);color:var(--on-ink);font:700 1.15rem/1 var(--f-disp);letter-spacing:.06em;padding:6px 9px 5px}
+.brand-t{font-weight:700;color:var(--mut)}
+
+/* Startseite */
+.home{display:flex;flex-direction:column;gap:34px;padding-bottom:56px}
+.resume{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--sheet);border:2px solid var(--ink);padding:14px 16px;margin-top:10px}
+.hello{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:end;padding-top:18px}
+.who{display:flex;flex-direction:column;gap:6px;max-width:62ch}
+.lead{font-size:1.15rem;margin:6px 0 16px}
+.idrow{display:flex;flex-wrap:wrap;gap:12px}
+.idrow>div{display:flex;flex-direction:column}
+.kl{width:110px!important}
+.nm[aria-invalid="true"]{border-color:var(--red);border-bottom-color:var(--red)}
+.err{color:var(--red);font-weight:700;max-width:52ch}
+.nm{width:min(320px,100%);height:48px;padding:0 12px;border:2px solid var(--line);border-bottom:3px solid var(--ink);background:var(--sheet);border-radius:4px;font-size:1.15rem;font-weight:700}
+.stufe{background:var(--sheet);border:1px solid var(--line);padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.stufe h2{font-size:2rem;color:var(--ink)}
+.xpbar{height:12px;background:var(--grid);border:1px solid var(--line)}
+.xpbar i{display:block;height:100%;background:var(--ink)}
+.missions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mis{background:var(--sheet);border:1px solid var(--line);border-top:5px solid var(--ink);padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px}
+.mis p:not(.eyebrow){flex:1}
+.mis .btn{align-self:flex-start}
+.mis-fix{border-top-color:var(--red)}
+.tog{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.95rem;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--ink)}
+.train{display:flex;flex-direction:column;gap:14px}
+.train-h{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.train-h p{margin-top:6px;max-width:62ch}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--sheet);color:var(--ink);font-weight:700;padding:9px 16px;cursor:pointer;min-height:44px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
+.topic{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--line);padding:13px 14px;cursor:pointer;min-height:112px}
+.topic:hover{border-color:var(--ink);border-left-color:var(--ink)}
+.tn{font:700 1.25rem/1.15 var(--f-disp)}
+.td{font-size:.88rem;color:var(--mut);flex:1}
+.tm{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.meter{display:inline-flex;gap:3px}
+.meter i{width:13px;height:13px;border:1px solid var(--line);background:var(--paper)}
+.meter i.y{background:var(--ok);border-color:var(--ok)}
+.meter i.n{background:var(--red);border-color:var(--red)}
+.st{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.st-ok{color:var(--ok)}.st-mid{color:var(--ink)}.st-low{color:var(--red)}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;border-top:2px solid var(--line);padding-top:24px}
+.info>div{display:flex;flex-direction:column;gap:10px}
+.rules{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+.rules dt{font:700 1.15rem var(--f-disp);color:var(--ink)}
+.rules dd{margin:0}
+.log{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.log li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+.log li span:first-child{color:var(--mut)}
+.reset{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+
+/* Aufgabe: Kopfleiste */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar-in{max-width:1120px;margin:0 auto;padding:8px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.bar-mid{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.bar-mid b{font-family:var(--f-disp);font-size:1.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-mid span{font-size:.86rem;color:var(--mut)}
+.bar-r{display:flex;align-items:center;gap:12px}
+.clock{font:700 1.7rem/1 var(--f-disp);font-variant-numeric:tabular-nums;color:var(--ink);min-width:3.2ch;text-align:right}
+.clock.soft{color:var(--mut);font-size:1.4rem}
+.clock.low{color:var(--red)}
+.pts{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.pts b{color:var(--ink);font:700 1.3rem var(--f-disp)}
+.prog{height:5px;background:var(--grid)}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.chips{max-width:1120px;margin:0 auto;padding:0 20px 9px;display:flex;flex-wrap:wrap;gap:6px}
+.chip-n{min-width:40px;height:34px;padding:0 6px;border:1px solid var(--line);background:var(--sheet);font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;border-radius:4px}
+.chip-n.done{background:var(--ink-soft);border-color:var(--ink);color:var(--ink)}
+.chip-n.cur{outline:2px solid var(--ink);outline-offset:1px}
+
+/* Aufgabe: Blatt */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-top:22px;padding-bottom:64px;align-items:start}
+@media (min-width:980px){.tgrid{grid-template-columns:minmax(0,1fr) 330px}.tools{position:sticky;top:96px}}
+.sheet{position:relative;background:var(--sheet);border:1px solid var(--line);padding:22px 26px 26px 78px;box-shadow:0 18px 32px -26px rgba(16,28,64,.55);min-width:0}
+.sheet::before{content:"";position:absolute;left:56px;top:0;bottom:0;width:2px;background:var(--margin)}
+.no{position:absolute;left:8px;top:18px;width:42px;text-align:center;font:700 1.75rem/1 var(--f-disp);color:var(--ink)}
+.sh-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tp{font:700 1.15rem var(--f-disp);margin-right:4px}
+.chip{font-size:.78rem;font-weight:700;padding:2px 9px;border:1px solid var(--line);border-radius:20px;color:var(--mut);white-space:nowrap}
+.chip.nc{color:var(--red);border-color:currentColor}
+.chip.tr{color:var(--ok);border-color:currentColor}
+.ctx{margin-top:14px;background:var(--ink-soft);padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.ctx h2{font-size:1.35rem}
+.task-q{font-size:1.28rem;line-height:1.5;white-space:pre-line;margin:16px 0 12px;max-width:62ch}
+.small-q{font-size:1.05rem;margin:8px 0}
+.lbl{font-family:var(--f-disp);font-size:1.4rem;color:var(--ink)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;font-size:.92em;margin:0 .12em}
+.fr i{font-style:normal;padding:0 .2em}
+.fr i:first-child{border-bottom:2px solid currentColor}
+form{margin:8px 0 0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.ansrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.inp{width:min(260px,100%);height:56px;padding:0 14px;border:2px solid var(--line);border-bottom:3px solid var(--ink);border-radius:4px;background:var(--sheet);font-size:1.4rem;font-weight:700;font-variant-numeric:tabular-nums}
+.inp:disabled{background:var(--paper)}
+.unit{font-size:1.25rem;color:var(--mut);font-weight:700}
+#hint{margin-top:6px}
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:9px 14px;border:2px solid var(--line);border-radius:6px;background:var(--sheet);cursor:pointer;font-size:1.15rem}
+.opt:hover{border-color:var(--ink)}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt:has(input:checked){border-color:var(--ink);background:var(--ink-soft)}
+.opt:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.wrong{border-color:var(--red);background:var(--bad-soft)}
+.opt:has(input:disabled){cursor:default}
+.k{flex:none;width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:4px;color:var(--ink);font:700 1rem var(--f-disp)}
+.opt .ot{flex:1}
+form .acts{margin-top:18px}
+.fb{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border-left:4px solid var(--ink);background:var(--ink-soft)}
+.fb.ok{border-left-color:var(--ok);background:var(--ok-soft)}
+.fb.bad{border-left-color:var(--red);background:var(--bad-soft)}
+.fb.slim{margin-top:12px;display:block}
+.fb>div{flex:1;min-width:0}
+.pen{flex:none;width:46px;height:46px;fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.pen path{stroke-dasharray:70;stroke-dashoffset:70;animation:draw .5s ease-out .05s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sol{white-space:pre-line;font-variant-numeric:tabular-nums;background:var(--sheet);border:1px dashed var(--line);padding:10px 12px;margin-top:10px;font-size:1.05rem;line-height:1.6}
+details summary{cursor:pointer;font-weight:700;color:var(--ink);margin-top:6px}
+.fig{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 12px;overflow:visible}
+.fig .g{fill:none;stroke:var(--text);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.fig .h{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:6 5}
+.fig .d{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-dasharray:7 5}
+.fig .o{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.fig .t,.fig .q{font:700 15px var(--f-body);paint-order:stroke;stroke:var(--sheet);stroke-width:5px;stroke-linejoin:round}
+.fig .t{fill:var(--text)}
+.fig .q{fill:var(--red)}
+.fig .tk{fill:var(--mut);font:12px var(--f-body);paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.fig .gr{fill:none;stroke:var(--grid);stroke-width:1}
+.fig .ax{fill:none;stroke:var(--text);stroke-width:1.6}
+.fig .dot{fill:var(--ink)}
+.fig .bar{fill:var(--ink);opacity:.85}
+.ctx .fig .t,.ctx .fig .q{stroke:var(--ink-soft)}
+
+/* Werkzeuge */
+.tools{display:flex;flex-direction:column;gap:10px}
+.tbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:2px solid var(--line);background:var(--sheet);font-weight:700;cursor:pointer;border-radius:6px;padding:6px 8px}
+.tbtn:hover:not(:disabled){border-color:var(--ink)}
+.tbtn[aria-pressed="true"]{border-color:var(--ink);background:var(--ink-soft);color:var(--ink)}
+.tbtn:disabled{opacity:.45;cursor:not-allowed}
+.panel{background:var(--sheet);border:1px solid var(--line);padding:14px}
+.cx{width:100%;height:48px;padding:0 10px;border:2px solid var(--line);border-radius:4px;background:var(--paper);font-size:1.2rem;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.co{display:block;min-height:2.2rem;text-align:right;font:700 1.55rem/2.2rem var(--f-disp);color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.keys button{height:44px;border:1px solid var(--line);border-radius:4px;background:var(--paper);font-size:1.1rem;font-weight:700;cursor:pointer}
+.keys button:hover{border-color:var(--ink)}
+.keys .eq{grid-column:span 3;background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.keys .take{grid-column:1/-1;background:var(--sheet);color:var(--ink);border:2px solid var(--ink);font-size:.95rem}
+.mk h3{margin-bottom:6px}
+.mk dl{margin:0 0 10px}
+.mk dt{font-weight:700;margin-top:8px;font-size:.9rem;color:var(--mut)}
+.mk dd{margin:2px 0 0;font-size:1.05rem;font-variant-numeric:tabular-nums}
+
+/* Dialog */
+.dlg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(9,14,28,.5)}
+.dlg-in{width:100%;max-width:460px;background:var(--sheet);border-top:5px solid var(--ink);padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+
+/* Auswertung */
+.handin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;background:var(--sheet);border:2px solid var(--ink);padding:22px}
+.hi-t{display:flex;flex-direction:column;gap:8px}
+.hi-c{display:flex;flex-direction:column;gap:10px}
+.steps{margin:4px 0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+kbd{font:700 .85em var(--f-body);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--paper)}
+.okmsg{color:var(--ok);font-weight:700}
+@media (max-width:860px){.handin{grid-template-columns:minmax(0,1fr)}}
+.res{display:flex;flex-direction:column;gap:30px;padding-top:14px;padding-bottom:60px}
+.res-head{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start;background:var(--sheet);border:1px solid var(--line);padding:24px}
+.res-head>div{display:flex;flex-direction:column;gap:10px}
+.score{font:700 clamp(3.4rem,9vw,5.4rem)/1 var(--f-disp);color:var(--ink);font-variant-numeric:tabular-nums}
+.score small{font-size:.38em;color:var(--mut);margin-left:.2em}
+.verdict{font-size:1.2rem;font-weight:700}
+.cpy{width:100%;resize:vertical;word-break:break-all;padding:10px;border:1px solid var(--line);background:var(--sheet);font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;border:1px solid var(--line)}
+.stats div{padding:12px 14px;border-bottom:1px solid var(--line)}
+.stats div:nth-child(odd){border-right:1px solid var(--line)}
+.stats div:nth-last-child(-n+2){border-bottom:0}
+.stats dt{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.stats dd{margin:2px 0 0;font:700 1.5rem var(--f-disp);font-variant-numeric:tabular-nums}
+.res-topics,.res-items{display:flex;flex-direction:column;gap:12px}
+.ttable{display:flex;flex-direction:column;background:var(--sheet);border:1px solid var(--line)}
+.trow{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(80px,2fr) 48px 84px;gap:14px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow b{font-variant-numeric:tabular-nums;text-align:right}
+.tbar{height:12px;background:var(--grid)}
+.tbar i{display:block;height:100%;background:var(--ink)}
+.rv{background:var(--sheet);border:1px solid var(--line);border-left:4px solid var(--ok)}
+.rv.bad{border-left-color:var(--red)}
+.rv summary{display:grid;grid-template-columns:28px 42px 190px minmax(0,1fr);gap:10px;align-items:center;padding:10px 14px;color:var(--text);font-weight:400;margin:0;list-style:none}
+.rv summary::-webkit-details-marker{display:none}
+.rv-m{display:grid;place-items:center;font-size:1.3rem}
+.rv.ok .rv-m{color:var(--ok)}
+.rv.bad .rv-m{color:var(--red)}
+.rv-n{font:700 1.2rem var(--f-disp);color:var(--ink)}
+.rv-t{font-weight:700;font-size:.9rem;color:var(--mut)}
+.rv-q{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-b{padding:4px 18px 16px 52px;display:flex;flex-direction:column;gap:6px}
+
+@media (max-width:860px){
+  .hello,.missions,.info,.res-head{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .sheet{padding:18px 16px 22px 46px}
+  .sheet::before{left:34px}
+  .no{left:2px;width:30px;font-size:1.3rem}
+  .bar-in{grid-template-columns:auto 1fr;padding:8px 14px}
+  .bar-r{grid-column:1/-1;justify-content:space-between}
+  .trow{grid-template-columns:1fr 40px 74px}
+  .trow .tbar{display:none}
+  .rv summary{grid-template-columns:24px 34px 1fr}
+  .rv-t{display:none}
+  .rv-b{padding-left:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.pen path{stroke-dashoffset:0}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Dieser Trainer braucht JavaScript. Bitte JavaScript im Browser einschalten.</noscript>
+<script>
+'use strict';
+/* ZP10 Trainer · core: Zufall, Format, Aufgaben-Generatoren, Antwortprüfung, Taschenrechner */
+const MI='−';
+const sup=n=>String(n).replace(/[0-9-]/g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹⁻'['0123456789-'.indexOf(c)]);
+const rd=(x,d=0)=>{const m=Math.pow(10,d);return Math.round(x*m+(x<0?-1e-9:1e-9))/m};
+const f=(x,d=2)=>{x=rd(x,d);if(Object.is(x,-0))x=0;return x.toLocaleString('de-DE',{maximumFractionDigits:d}).replace('-',MI)};
+const eur=x=>rd(x,2).toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}).replace('-',MI)+' €';
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const fr=(n,d)=>d===1?String(n):`{${n}|${d}}`;
+const par=v=>v<0?`(${f(v)})`:f(v);
+const sgn=b=>b<0?`${MI} ${f(-b)}`:`+ ${f(b)}`;
+function lin(m,b,v='x'){
+  let s=m===0?'':(m===1?v:m===-1?MI+v:f(m)+v);
+  if(b!==0||m===0)s+=s===''?f(b):(b<0?` ${MI} ${f(-b)}`:` + ${f(b)}`);
+  return s;
+}
+const tolT=v=>Math.max(0.05,Math.abs(v)*0.0016);
+
+/* ---------- Zufall mit Seed ---------- */
+function RNG(seed){
+  let a=seed>>>0;
+  const n=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
+  return{n,
+    i:(lo,hi)=>lo+Math.floor(n()*(hi-lo+1)),
+    pick:a=>a[Math.floor(n()*a.length)],
+    shuffle:a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(n()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a},
+    until:(g,ok)=>{for(let k=0;k<800;k++){const v=g();if(ok(v))return v}throw new Error('until: keine passende Zahl')}};
+}
+function seedNow(){
+  try{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0]}catch(e){return Math.floor(Math.random()*4294967296)}
+}
+
+/* ---------- Skizzen (inline SVG, Farben über CSS-Klassen) ---------- */
+const SV=(b,w=300,h=210,l='Skizze, nicht maßstabsgetreu',x0=-50)=>`<svg class="fig" viewBox="${x0} 0 ${w+(x0===-50?100:0)} ${h}" role="img" aria-label="${l}">${b}</svg>`;
+const PA=(d,c='g')=>`<path class="${c}" d="${d}"/>`;
+const L=(x,y,t,a='middle')=>t?`<text class="${/\?/.test(t)?'q':'t'}" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`:'';
+const LT=(x,y,t,a='middle')=>`<text class="tk" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const FG={
+  quader:(a,b,c)=>SV(PA('M60 75H200V165H60Z M60 75L100 40H240L200 75 M200 165L240 130V40')+PA('M60 165L100 130H240 M100 130V40','h')+L(130,190,a)+L(232,165,b,'start')+L(248,90,c,'start')),
+  prisma:(a,b,h)=>SV(PA('M50 165H150L50 80Z M150 165L260 125L160 40L50 80 M50 152H63V165')+PA('M50 165L160 125 M160 125H260 M160 125V40','h')+L(100,190,a)+L(42,128,b,'end')+L(212,166,h,'start')),
+  zyl:(r,h,useD)=>SV(PA('M75 50A75 18 0 1 0 225 50A75 18 0 1 0 75 50 M75 50V160 M225 50V160 M75 160A75 18 0 0 0 225 160')+PA('M75 160A75 18 0 0 1 225 160','h')+PA(useD?'M75 50H225':'M150 50H225','d')+L(useD?150:188,36,r)+L(236,112,h,'start')),
+  pyr:(a,h,hs)=>SV(PA('M55 165H185L245 125 M150 25L55 165 M150 25L185 165 M150 25L245 125')+PA('M55 165L115 125H245 M150 25L115 125','h')+PA('M150 25V145','d')+(hs?PA('M150 25L120 165','o'):'')+L(120,190,a)+L(158,92,h,'start')+L(92,100,hs,'end')),
+  kegel:(r,h,s)=>SV(PA('M70 165L150 25L230 165 M70 165A80 20 0 0 0 230 165')+PA('M70 165A80 20 0 0 1 230 165','h')+PA('M150 25V165 M150 165H230','d')+(s?PA('M150 25L230 165','o'):'')+L(190,206,r)+L(142,108,h,'end')+L(200,86,s,'start')),
+  kugel:r=>SV(`<circle class="g" cx="150" cy="100" r="75"/>`+PA('M75 100A75 18 0 0 0 225 100 M150 100H225')+PA('M75 100A75 18 0 0 1 225 100','h')+'<circle class="dot" cx="150" cy="100" r="3.5"/>'+L(188,90,r)),
+  rect:(la,lb,diag)=>SV(PA('M50 40H250V170H50Z')+L(150,194,la)+L(262,110,lb,'start')+(diag?PA('M50 170L250 40','d')+L(112,92,diag,'end'):'')),
+  tri:(lg,lh)=>SV(PA('M50 170H250L170 40Z')+PA('M170 40V170','d')+PA('M170 158H182V170')+L(150,194,lg)+L(160,118,lh,'end')),
+  rtri:(a,b,c)=>SV(PA('M60 170H240L60 50Z')+PA('M60 152H78V170')+L(150,194,a)+L(52,118,b,'end')+L(168,96,c,'start')),
+  trap:(a,c,h)=>SV(PA('M40 170H260L210 50H90Z')+PA('M90 50V170','d')+L(150,194,a)+L(150,38,c)+L(82,118,h,'end')),
+  lform:(W,H,w,h)=>{
+    const nw=Math.max(40,Math.round(200*w/W)),nh=Math.max(30,Math.round(130*h/H)),xr=250-nw;
+    return SV(PA(`M50 170V40H${xr}V${40+nh}H250V170Z`)+PA(`M${xr} 40H250V${40+nh}`,'h')+L(150,194,W+' m')+L(42,110,H+' m','end')+L(xr+nw/2,30,w+' m')+L(258,40+nh/2+5,h+' m','start'));
+  },
+  graph:(m,b,pts)=>{
+    const U=22,O=150,S=6;let g='';
+    for(let i=-S;i<=S;i++)g+=PA(`M${O+i*U} ${O-S*U}V${O+S*U}M${O-S*U} ${O+i*U}H${O+S*U}`,'gr');
+    g+=PA(`M${O-S*U-8} ${O}H${O+S*U+8}M${O} ${O-S*U-8}V${O+S*U+8}`,'ax');
+    for(const i of [-6,-4,-2,2,4,6]){g+=LT(O+i*U,O+16,f(i));g+=LT(O-6,O-i*U+4,f(i),'end')}
+    g+=LT(O+S*U+6,O+16,'x','start')+LT(O+6,O-S*U-10,'y','start');
+    g+=`<clipPath id="gc"><rect x="${O-S*U}" y="${O-S*U}" width="${2*S*U}" height="${2*S*U}"/></clipPath>`;
+    g+=`<path class="o" clip-path="url(#gc)" d="M${O-S*U} ${O-(m*-S+b)*U}L${O+S*U} ${O-(m*S+b)*U}"/>`;
+    (pts||[]).forEach(([x,y])=>{g+=`<circle class="dot" cx="${O+x*U}" cy="${O-y*U}" r="4.5"/>`});
+    return SV(g,300,300,'Koordinatensystem mit einer Geraden',0);
+  },
+  bar:(labels,vals)=>{
+    const W=340,H=220,x0=44,y0=176,top=30,max=Math.max(...vals);
+    const step=[1,2,5,10,20,25,50,100,200].find(s=>Math.ceil(max/s)<=6),n=Math.ceil(max/step),sc=(y0-top)/(n*step);
+    let g='';
+    for(let i=0;i<=n;i++){const y=y0-i*step*sc;g+=PA(`M${x0} ${y}H${W-8}`,'gr')+LT(x0-6,y+4,f(i*step),'end')}
+    const bw=46,gap=(W-8-x0-vals.length*bw)/(vals.length+1);
+    vals.forEach((v,i)=>{const x=x0+gap*(i+1)+bw*i,h=v*sc;g+=`<rect class="bar" x="${x}" y="${y0-h}" width="${bw}" height="${h}"/>`+LT(x+bw/2,y0-h-5,f(v))+LT(x+bw/2,y0+18,labels[i])});
+    g+=PA(`M${x0} ${y0}H${W-8}M${x0} ${y0}V${top-8}`,'ax');
+    return SV(g,W,H,'Säulendiagramm',0);
+  }
+};
+
+/* ---------- Aufgaben-Bausteine ---------- */
+const N=(q,a,sol,o={})=>({type:'num',q,a,sol,tol:o.tol??1e-9,unit:o.unit||'',red:!!o.red,fr:o.fr||null,disp:o.disp||null,fig:o.fig||'',v:o.v||null,pts:o.pts||1,topic:o.topic||null});
+const MCQ=(R,q,right,wrong,sol,o={})=>{
+  const opts=R.shuffle([{t:right,k:1},...wrong.map(t=>({t,k:0}))]);
+  return{type:'mc',q,opts:opts.map(x=>x.t),ok:opts.findIndex(x=>x.k),sol,fig:o.fig||'',v:o.v||null,pts:o.pts||1,topic:o.topic||null};
+};
+const distract=(R,right,cands,k=3)=>R.shuffle([...new Set(cands)].filter(c=>c!==right)).slice(0,k);
+const YN=(q,yes,sol,o={})=>({type:'mc',q,opts:['Ja','Nein'],ok:yes?0:1,sol,fig:o.fig||'',v:o.v||null,pts:o.pts||1,topic:o.topic||null});
+const ansText=t=>t.type==='mc'?t.opts[t.ok]:(t.disp||(t.unit==='€'?eur(t.a):f(t.a,6)+(t.unit?' '+t.unit:'')));
+
+/* ---------- Themen, Merkkarten ---------- */
+const TOPICS=[
+  {id:'prozent',n:'Prozent & Zinsen',d:'Prozentwert, Rabatt, Zinsen'},
+  {id:'bruch',n:'Brüche & Dezimalzahlen',d:'Umwandeln, Rechnen, Vergleichen'},
+  {id:'potenz',n:'Potenzen & Wurzeln',d:'Potenzen, Wurzeln, Zehnerpotenzen'},
+  {id:'gleichung',n:'Terme & Gleichungen',d:'Einsetzen, Lösen, Aufstellen'},
+  {id:'linear',n:'Lineare Funktionen',d:'y = m·x + b, Graph, Tarife'},
+  {id:'flaeche',n:'Flächen',d:'Rechteck, Dreieck, Trapez, Kreis'},
+  {id:'koerper',n:'Körper',d:'Volumen, Oberfläche, Mantel'},
+  {id:'pyth',n:'Satz des Pythagoras',d:'Seiten im rechtwinkligen Dreieck'},
+  {id:'groessen',n:'Größen & Maßstab',d:'Einheiten, Geschwindigkeit, Karten'},
+  {id:'dreisatz',n:'Dreisatz',d:'proportional und antiproportional'},
+  {id:'stoch',n:'Statistik & Wahrscheinlichkeit',d:'Mittelwert, Diagramme, Laplace'}
+];
+const TNAME=Object.fromEntries(TOPICS.map(t=>[t.id,t.n]));
+const CARDS={
+  prozent:[['Prozentwert','W = G · p : 100'],['Prozentsatz','p = W : G · 100'],['Grundwert','G = W : p · 100'],['Rabatt','neuer Preis = G − W'],['Zinsen, 1 Jahr','Z = K · p : 100'],['Zinsen, m Monate','Z = K · p : 100 · m : 12'],['Mehrwertsteuer 19 %','Brutto = Netto · 1,19']],
+  bruch:[['Dezimalzahl','Zähler : Nenner'],['Prozent','Dezimalzahl · 100'],['Addieren','Hauptnenner suchen, Zähler addieren, kürzen'],['Multiplizieren','Zähler · Zähler, Nenner · Nenner'],['Dividieren','mit dem Kehrwert malnehmen'],['Bruchteil von G','G : Nenner · Zähler']],
+  potenz:[['Potenz','aⁿ = a · a · … · a (n Faktoren)'],['Null und negativ','a⁰ = 1 · a⁻ⁿ = 1 : aⁿ'],['Wurzel','√a ist die Zahl, die mit sich selbst a ergibt'],['Zehnerpotenz','10³ = 1 000 · 10⁻² = 0,01'],['Vorsicht','(−2)² = 4, aber −2² = −4']],
+  gleichung:[['Gleichung lösen','auf beiden Seiten dasselbe tun (+ − · :)'],['Klammer','a · (x + b) = a·x + a·b'],['Zusammenfassen','3x + 5x = 8x'],['Einsetzen','Variable durch die Zahl ersetzen, Punkt vor Strich']],
+  linear:[['Gleichung','y = m · x + b'],['Steigung m','m = (y₂ − y₁) : (x₂ − x₁)'],['b','y-Achsenabschnitt: hier schneidet der Graph die y-Achse'],['Nullstelle','y = 0 setzen und nach x auflösen'],['Punktprobe','x und y einsetzen: stimmt die Gleichung?']],
+  flaeche:[['Rechteck','A = a · b · U = 2 · (a + b)'],['Dreieck','A = g · h : 2'],['Trapez','A = (a + c) : 2 · h'],['Kreis','A = π · r² · U = 2 · π · r'],['Zusammengesetzt','in Rechtecke zerlegen oder ein Stück abziehen']],
+  koerper:[['Prisma, Zylinder','V = G · h'],['Quader','V = a · b · c · O = 2 · (ab + ac + bc)'],['Zylinder','V = π · r² · h · M = 2 · π · r · h · O = 2 · G + M'],['Pyramide, Kegel','V = ⅓ · G · h'],['Kegel, Mantel','M = π · r · s mit s = √(r² + h²)'],['Pyramide, Seitenhöhe','hₛ = √(h² + (a : 2)²) · M = 2 · a · hₛ'],['Kugel','V = 4/3 · π · r³ · O = 4 · π · r²']],
+  pyth:[['Satz','a² + b² = c² (c ist die Hypotenuse, gegenüber vom rechten Winkel)'],['c gesucht','c = √(a² + b²)'],['Kathete gesucht','a = √(c² − b²)'],['Umkehrung','Gilt a² + b² = c², ist das Dreieck rechtwinklig.']],
+  groessen:[['Länge','1 km = 1 000 m · 1 m = 100 cm · 1 cm = 10 mm'],['Fläche','1 m² = 10 000 cm² · 1 ha = 10 000 m²'],['Volumen','1 l = 1 000 ml = 1 000 cm³ · 1 m³ = 1 000 l'],['Masse','1 t = 1 000 kg · 1 kg = 1 000 g'],['Zeit','1 h = 60 min · 1 min = 60 s'],['Geschwindigkeit','v = s : t'],['Maßstab 1 : n','Wirklichkeit = Zeichnung · n']],
+  dreisatz:[['Proportional','mehr → mehr: erst auf 1 zurückrechnen (:), dann vervielfachen (·)'],['Antiproportional','mehr → weniger: das Produkt bleibt gleich'],['Tabelle','proportional: y : x ist immer gleich']],
+  stoch:[['Mittelwert','Summe aller Werte : Anzahl'],['Median','mittlerer Wert der sortierten Liste'],['Spannweite','größter − kleinster Wert'],['Modus','häufigster Wert'],['Laplace','P = günstige Fälle : alle Fälle'],['Zweistufig','Wahrscheinlichkeiten entlang des Pfades multiplizieren']]
+};
+
+/* ---------- Generator-Register ---------- */
+const GEN={};
+function reg(id,topic,nc,lo,hi,fn){GEN[id]={id,topic,nc,lo,hi,fn}}
+const NICE=(g,p)=>Number.isInteger(g*p/100);
+
+/* ===== Prozent ===== */
+reg('p_wert','prozent',true,1,3,(R,lv)=>{
+  const [G,p]=R.until(()=>[R.pick(lv===1?[20,40,50,60,80,100,200]:[40,60,80,120,150,200,250,300,400,500,600]),R.pick(lv===1?[10,20,25,50]:[5,10,15,20,25,30,40,60,75])],a=>NICE(...a));
+  const W=G*p/100;
+  return N(lv===1?`Berechne ${p} % von ${G}.`:`Ein Rucksack kostet ${G} €. Du sparst ${p} %. Wie viel Euro sparst du?`,W,
+    `1 % von ${G} sind ${f(G/100)}.\n${p} % sind ${p} · ${f(G/100)} = ${f(W)}.`,{unit:lv===1?'':'€',v:{G,p}});
+});
+reg('p_satz','prozent',true,1,3,(R,lv)=>{
+  const [G,p]=R.until(()=>[R.pick([20,25,40,50,80,200,250,400,500]),R.pick([4,5,8,10,12,15,20,25,30,40,60,75])],a=>NICE(...a));
+  const W=G*p/100;
+  return N(lv===1?`${W} von ${G} sind wie viel Prozent?`:`Bei einer Umfrage antworten ${G} Personen. ${W} davon sagen „Ja“. Wie viel Prozent sind das?`,p,
+    `p = W : G · 100 = ${W} : ${G} · 100 = ${f(p)} %`,{unit:'%',v:{G,W}});
+});
+reg('p_grund','prozent',true,2,3,(R,lv)=>{
+  const [G,p]=R.until(()=>[R.pick([40,50,60,80,100,120,150,200,250,300,400,500]),R.pick([5,10,15,20,25,30,40,60,75])],a=>NICE(...a));
+  const W=G*p/100;
+  return N(lv===2?`Die Anzahlung beträgt ${p} % vom Kaufpreis. Sie ist ${W} €. Wie hoch ist der Kaufpreis?`:`${p} % einer Rechnung sind ${W} €. Wie hoch ist die ganze Rechnung?`,G,
+    `${p} % = ${W} €\n1 % = ${W} : ${p} = ${f(W/p)} €\n100 % = ${f(W/p)} · 100 = ${f(G)} €`,{unit:'€',v:{W,p}});
+});
+reg('p_rabatt','prozent',true,1,2,(R,lv)=>{
+  const it=R.pick([['Die Hose','sie'],['Die Jacke','sie'],['Das Fahrrad','es'],['Das Handy','es'],['Das Sofa','es']]);
+  const [G,p]=R.until(()=>[R.pick(lv===1?[40,60,80,100,200]:[60,80,120,150,200,250,400,500]),R.pick(lv===1?[10,20,25,50]:[5,10,15,20,25,30,40])],a=>NICE(...a));
+  const W=G*p/100,up=lv===2&&R.n()<0.4,a=up?G+W:G-W;
+  return N(up?`${it[0]} kostet ${G} €. Der Preis steigt um ${p} %. Wie viel kostet ${it[1]} danach?`:`${it[0]} kostet ${G} €. Es gibt ${p} % Rabatt. Wie viel kostet ${it[1]} jetzt?`,a,
+    `${p} % von ${G} € = ${f(W)} €\nNeuer Preis: ${f(G)} € ${up?'+':MI} ${f(W)} € = ${f(a)} €`,{unit:'€',v:{G,p,up}});
+});
+reg('p_zins','prozent',true,1,2,(R,lv)=>{
+  const K=R.pick([500,1000,1200,1500,2000,2500,3000,5000]),p=R.i(1,5),Z=K*p/100;
+  return N(lv===1?`Du legst ${K} € für ein Jahr zu ${p} % Zinsen an. Wie viel Zinsen bekommst du?`:`Du legst ${K} € für ein Jahr zu ${p} % Zinsen an. Wie viel Geld hast du nach einem Jahr?`,lv===1?Z:K+Z,
+    `Zinsen: ${K} € · ${p} : 100 = ${f(Z)} €${lv===1?'':`\nKontostand: ${f(K)} € + ${f(Z)} € = ${f(K+Z)} €`}`,{unit:'€',v:{K,p,lv}});
+});
+reg('p_zins_m','prozent',false,2,3,(R,lv)=>{
+  const K=R.pick([1200,1800,2400,3000,3600,4800]),p=R.pick([1.5,2,2.5,3,3.5,4]),m=R.pick([3,4,6,9]),Z1=K*p/100,Z=rd(Z1*m/12,2);
+  return N(`Du legst ${K} € für ${m} Monate zu ${f(p)} % Jahreszins an. Wie viel Zinsen bekommst du?`,Z,
+    `Zinsen für 1 Jahr: ${K} · ${f(p)} : 100 = ${eur(Z1)}\nZinsen für ${m} Monate: ${f(Z1)} · ${m} : 12 = ${f(Z1*m/12,3)} € ≈ ${eur(Z)}`,{unit:'€',tol:0.011,v:{K,p,m}});
+});
+reg('p_mwst','prozent',false,2,3,(R,lv)=>{
+  if(lv===2){
+    const Nt=R.pick([40,85,120,250,399,480,650,1250]);
+    return N(`Ein Preis ohne Mehrwertsteuer beträgt ${f(Nt)} €. Die Mehrwertsteuer beträgt 19 %. Wie hoch ist der Preis mit Mehrwertsteuer?`,rd(Nt*1.19,2),
+      `Brutto = Netto · 1,19 = ${f(Nt)} · 1,19 = ${eur(Nt*1.19)}`,{unit:'€',tol:0.011,v:{Nt,k:'fwd'}});
+  }
+  const Nt=R.pick([100,200,250,300,400,500,800]);
+  return N(`Ein Fernseher kostet mit 19 % Mehrwertsteuer ${eur(Nt*1.19)}. Wie viel kostet er ohne Mehrwertsteuer?`,Nt,
+    `${eur(Nt*1.19)} sind 119 %.\nNetto = ${f(Nt*1.19)} : 1,19 = ${eur(Nt)}`,{unit:'€',tol:0.011,v:{Nt,k:'rev'}});
+});
+reg('p_rueck','prozent',false,3,3,(R)=>{
+  const [G,p]=R.until(()=>[R.pick([40,50,60,80,100,120,150,200]),R.pick([10,20,25,30,40])],([g,p])=>Number.isInteger(g*(100-p)/100));
+  const Y=G*(100-p)/100;
+  return N(`Nach ${p} % Rabatt kostet ein Fahrrad nur noch ${f(Y)} €. Wie viel hat es vorher gekostet?`,G,
+    `Nach dem Rabatt zahlt man ${100-p} % vom alten Preis.\n${100-p} % = ${f(Y)} €\n1 % = ${f(Y/(100-p),4)} €\n100 % = ${f(G)} €`,{unit:'€',v:{Y,p}});
+});
+
+/* ===== Brüche ===== */
+const FRA=(n,d)=>{const g=gcd(n,d);return[n/g,d/g]};
+reg('b_dezi','bruch',true,1,2,(R,lv)=>{
+  const d=R.pick(lv===1?[2,4,5,10]:[2,4,5,8,10,20,25,50]),n=R.i(1,d-1);
+  return N(`Schreibe ${fr(n,d)} als Dezimalzahl.`,n/d,`${n} : ${d} = ${f(n/d,6)}`,{v:{n,d}});
+});
+reg('b_prozent','bruch',true,1,3,(R,lv)=>{
+  const d=R.pick(lv===1?[2,4,5,10,20,25,50]:[2,4,5,8,10,20,25,50]),n=R.i(1,d-1),p=n/d*100;
+  return N(`Schreibe ${fr(n,d)} als Prozentzahl.`,p,`${n} : ${d} = ${f(n/d,6)} = ${f(p)} %`,{unit:'%',v:{n,d}});
+});
+reg('b_add','bruch',true,1,3,(R,lv)=>{
+  let d1,d2,n1,n2,minus=false;
+  if(lv===1){d1=d2=R.pick([5,6,8,10,12]);}
+  else if(lv===2){d1=R.pick([2,3,4,5]);d2=d1*R.pick([2,3]);}
+  else{[d1,d2]=R.pick([[2,3],[3,4],[2,5],[3,5],[4,5],[5,6]]);}
+  const r=R.until(()=>{
+    const a=R.i(1,d1-1),b=R.i(1,d2-1),mi=lv>1&&R.n()<0.4;
+    return{a,b,mi};
+  },o=>{const v=o.a/d1+(o.mi?-1:1)*o.b/d2;return v>0.0001});
+  n1=r.a;n2=r.b;minus=r.mi;
+  const Lc=d1*d2/gcd(d1,d2),s=n1*Lc/d1+(minus?-1:1)*n2*Lc/d2,[rn,rdn]=FRA(s,Lc);
+  const op=minus?MI:'+';
+  return N(`Berechne ${fr(n1,d1)} ${op} ${fr(n2,d2)}. Gib das Ergebnis als gekürzten Bruch an.`,rn/rdn,
+    `Hauptnenner: ${Lc}\n${fr(n1*Lc/d1,Lc)} ${op} ${fr(n2*Lc/d2,Lc)} = ${fr(s,Lc)}${rn===s?'':` = ${fr(rn,rdn)}`}`,{red:true,fr:[rn,rdn],disp:fr(rn,rdn),v:{n1,d1,n2,d2,minus}});
+});
+reg('b_mal','bruch',true,1,3,(R,lv)=>{
+  if(lv===1){
+    const k=R.i(2,6),[a,b]=R.pick([[1,2],[2,3],[3,4],[2,5],[3,5],[1,4],[5,6],[3,8]]),[rn,rdn]=FRA(k*a,b);
+    return N(`Berechne ${k} · ${fr(a,b)}. Gib das Ergebnis als gekürzten Bruch an (oder als ganze Zahl).`,rn/rdn,`${k} · ${fr(a,b)} = ${fr(k*a,b)}${rn===k*a&&rdn===b?'':` = ${fr(rn,rdn)}`}`,{red:true,fr:[rn,rdn],disp:fr(rn,rdn),v:{k,a,b,m:'k'}});
+  }
+  const [a,b]=R.pick([[1,2],[2,3],[3,4],[2,5],[3,5],[5,6],[3,8],[4,9]]),[c,d]=R.pick([[1,3],[3,4],[2,5],[5,8],[3,7],[1,6],[4,5],[7,9]]);
+  if(lv===2||R.n()<0.5){
+    const [rn,rdn]=FRA(a*c,b*d);
+    return N(`Berechne ${fr(a,b)} · ${fr(c,d)}. Gib das Ergebnis als gekürzten Bruch an.`,rn/rdn,`${fr(a,b)} · ${fr(c,d)} = ${fr(a*c,b*d)}${rn===a*c&&rdn===b*d?'':` = ${fr(rn,rdn)}`}`,{red:true,fr:[rn,rdn],disp:fr(rn,rdn),v:{a,b,c,d,m:'mal'}});
+  }
+  const [rn,rdn]=FRA(a*d,b*c);
+  return N(`Berechne ${fr(a,b)} : ${fr(c,d)}. Gib das Ergebnis als gekürzten Bruch an (oder als ganze Zahl).`,rn/rdn,`Durch einen Bruch teilt man, indem man mit dem Kehrwert malnimmt.\n${fr(a,b)} · ${fr(d,c)} = ${fr(a*d,b*c)}${rn===a*d&&rdn===b*c?'':` = ${fr(rn,rdn)}`}`,{red:true,fr:[rn,rdn],disp:fr(rn,rdn),v:{a,b,c,d,m:'durch'}});
+});
+reg('b_von','bruch',true,1,2,(R,lv)=>{
+  const b=R.pick([2,3,4,5,8,10]),a=R.i(1,b-1),k=R.i(2,15),G=b*k;
+  return N(lv===1?`Berechne ${fr(a,b)} von ${G}.`:`Von ${G} € bekommt Lena ${fr(a,b)}. Wie viel Euro sind das?`,a*k,
+    `${G} : ${b} = ${k}\n${k} · ${a} = ${a*k}`,{unit:lv===1?'':'€',v:{a,b,G}});
+});
+reg('b_vergl','bruch',true,2,3,(R,lv)=>{
+  const pool=[];
+  for(const d of [2,4,5,8,10,20])for(let n=1;n<d;n++)pool.push([n,d]);
+  const chosen=R.until(()=>R.shuffle(pool).slice(0,4),a=>{
+    const vs=a.map(([n,d])=>n/d).sort((x,y)=>x-y);
+    for(let i=1;i<4;i++)if(vs[i]-vs[i-1]<0.03)return false;
+    return true;
+  });
+  const items=chosen.map(([n,d])=>{const v=n/d,form=R.pick(['f','d','p']);return{v,t:form==='f'?fr(n,d):form==='d'?f(v,3):f(v*100,1)+' %'}});
+  const big=R.n()<0.5,tgt=items.reduce((a,b)=>(big?b.v>a.v:b.v<a.v)?b:a);
+  return MCQ(R,`Kreuze die ${big?'größte':'kleinste'} Zahl an.`,tgt.t,items.filter(x=>x!==tgt).map(x=>x.t),
+    `Alle Zahlen als Dezimalzahl schreiben:\n${items.map(x=>`${x.t} = ${f(x.v,3)}`).join('\n')}\n${big?'Größte':'Kleinste'} Zahl: ${tgt.t}`,{v:{vals:items.map(x=>x.v),big,pick:tgt.v}});
+});
+
+/* ===== Potenzen & Wurzeln ===== */
+const clean=x=>Number(x.toPrecision(12));
+reg('po_wert','potenz',true,1,3,(R,lv)=>{
+  let b,e;
+  if(lv===1){b=R.i(2,9);e=2;if(R.n()<0.25){b=10;e=R.i(2,4)}}
+  else if(lv===2)[b,e]=R.pick([[2,4],[2,5],[2,6],[3,3],[3,4],[5,3],[10,4],[-2,3],[-3,2],[-2,4]]);
+  else [b,e]=R.pick([[2,-1],[2,-2],[2,-3],[5,-1],[5,-2],[10,-1],[10,-2],[10,-3],[4,-1]]);
+  const bs=b<0?`(${MI}${-b})`:String(b),a=clean(Math.pow(b,e));
+  const sol=e>0?`${bs}${sup(e)} = ${Array(e).fill(bs).join(' · ')} = ${f(a,6)}`:`${bs}${sup(e)} = 1 : ${bs}${sup(-e)} = 1 : ${f(Math.pow(b,-e),6)} = ${f(a,6)}`;
+  return N(`Berechne ${bs}${sup(e)}.`,a,sol,{v:{b,e}});
+});
+reg('po_wurzel','potenz',true,1,2,(R,lv)=>{
+  if(lv===1){const n=R.i(2,15);return N(`Berechne √${n*n}.`,n,`${n} · ${n} = ${n*n}, also √${n*n} = ${n}.`,{v:{n}})}
+  const t=R.i(0,2);
+  if(t===0){const a=R.i(2,12),b=R.i(2,12),mi=R.n()<0.4&&a!==b;
+    return N(`Berechne √${a*a} ${mi?MI:'+'} √${b*b}.`,mi?a-b:a+b,`√${a*a} = ${a} und √${b*b} = ${b}\n${a} ${mi?MI:'+'} ${b} = ${f(mi?a-b:a+b)}`,{v:{a,b,mi}})}
+  if(t===1){const n=R.i(1,12);return N(`Berechne √${f(n*n/100,4)}.`,n/10,`${f(n*n/100,4)} = ${f(n/10,2)} · ${f(n/10,2)}, also √${f(n*n/100,4)} = ${f(n/10,2)}.`,{v:{n}})}
+  const a=R.i(2,9),b=R.i(2,9);
+  return N(`Berechne √${a*a} · √${b*b}.`,a*b,`√${a*a} = ${a} und √${b*b} = ${b}\n${a} · ${b} = ${a*b}`,{v:{a,b,m:'mal'}});
+});
+reg('po_schaetz','potenz',true,2,3,(R)=>{
+  const k=R.i(3,12),x=R.i(k*k+1,(k+1)*(k+1)-1);
+  return MCQ(R,`Zwischen welchen ganzen Zahlen liegt √${x}?`,`${k} und ${k+1}`,[`${k-1} und ${k}`,`${k+1} und ${k+2}`,`${k-2} und ${k-1}`],
+    `${k}² = ${k*k} und ${k+1}² = ${(k+1)*(k+1)}\n${k*k} < ${x} < ${(k+1)*(k+1)}, also liegt √${x} zwischen ${k} und ${k+1}.`,{v:{x,k}});
+});
+reg('po_zehner','potenz',true,2,3,(R,lv)=>{
+  const a=R.pick([1.2,2,3.5,4.5,6,7.5,8.4]),n=lv===2?R.i(2,7):-R.i(2,6),v=clean(a*Math.pow(10,n));
+  const vs=n>=0?f(v,0):f(v,8);
+  return N(`Es gilt ${vs} = ${f(a)} · 10ⁿ. Gib n an.`,n,
+    n>=0?`Die Kommastelle wandert um ${n} Stellen nach rechts.\n${f(a)} · 10${sup(n)} = ${vs}`:`Die Kommastelle wandert um ${-n} Stellen nach links.\n${f(a)} · 10${sup(n)} = ${vs}`,{v:{a,n}});
+});
+reg('z_vergl','potenz',true,2,3,(R,lv)=>{
+  const easy=[['10²',100],['3²',9],['2³',8],['√16',4],['0,1²',0.01],['10⁰',1],['0,5²',0.25],['−0,1',-0.1],['−0,01',-0.01],['(−2)³',-8],['−√9',-3]];
+  const hard=[['10⁻³',0.001],['(−10)²',100],['−10²',-100],['2⁻¹',0.5],['5⁻¹',0.2],['−2²',-4],['(−1)⁵',-1],['10⁻²',0.01],['(−3)²',9],['√0,25',0.5]];
+  const pool=lv===2?easy:[...easy,...hard];
+  const items=R.until(()=>R.shuffle(pool).slice(0,4),a=>new Set(a.map(x=>x[1])).size===4);
+  const big=R.n()<0.5,tgt=items.reduce((a,b)=>(big?b[1]>a[1]:b[1]<a[1])?b:a);
+  return MCQ(R,`Kreuze die ${big?'größte':'kleinste'} Zahl an.`,tgt[0],items.filter(x=>x!==tgt).map(x=>x[0]),
+    `Jede Zahl ausrechnen:\n${items.map(x=>`${x[0]} = ${f(x[1],4)}`).join('\n')}\n${big?'Größte':'Kleinste'} Zahl: ${tgt[0]}`,{v:{vals:items.map(x=>x[1]),big,pick:tgt[1]}});
+});
+
+/* ===== Terme & Gleichungen ===== */
+reg('g_lin1','gleichung',true,1,2,(R,lv)=>{
+  const x=R.until(()=>lv===1?R.i(2,12):R.i(-6,12),v=>v!==0),a=R.i(2,9),t=R.i(0,3);
+  if(t===0){const b=x+a;return N(`Löse die Gleichung: x + ${a} = ${f(b)}`,x,`x + ${a} = ${f(b)}   | ${MI} ${a}\nx = ${f(x)}`,{v:{t,x,a}})}
+  if(t===1){const b=x-a;return N(`Löse die Gleichung: x ${MI} ${a} = ${f(b)}`,x,`x ${MI} ${a} = ${f(b)}   | + ${a}\nx = ${f(x)}`,{v:{t,x,a}})}
+  if(t===2){const b=a*x;return N(`Löse die Gleichung: ${a}x = ${f(b)}`,x,`${a}x = ${f(b)}   | : ${a}\nx = ${f(x)}`,{v:{t,x,a}})}
+  const r=R.until(()=>R.i(-5,9),v=>v!==0);
+  return N(`Löse die Gleichung: x : ${a} = ${f(r)}`,a*r,`x : ${a} = ${f(r)}   | · ${a}\nx = ${f(a*r)}`,{v:{t,a,r}});
+});
+reg('g_lin2','gleichung',true,2,3,(R,lv)=>{
+  const x=R.until(()=>R.i(-5,10),v=>v!==0);
+  if(lv===2||R.n()<0.34){
+    const a=R.i(2,9),b=R.until(()=>R.i(-9,9),v=>v!==0),c=a*x+b;
+    return N(`Löse die Gleichung: ${lin(a,b)} = ${f(c)}`,x,`${lin(a,b)} = ${f(c)}   | ${b<0?'+ '+f(-b):MI+' '+f(b)}\n${f(a)}x = ${f(c-b)}   | : ${a}\nx = ${f(x)}`,{v:{k:1,a,b,c}});
+  }
+  if(R.n()<0.5){
+    const c=R.i(1,4),a=c+R.i(1,5),b=R.until(()=>R.i(-8,8),v=>v!==0),d=(a-c)*x+b;
+    return N(`Löse die Gleichung: ${lin(a,b)} = ${lin(c,d)}`,x,`${f(a)}x ${MI} ${f(c)}x = ${f(d)} ${b<0?'+':MI} ${f(Math.abs(b))}\n${f(a-c)}x = ${f(d-b)}   | : ${a-c}\nx = ${f(x)}`,{v:{k:2,a,b,c,d}});
+  }
+  const a=R.i(2,5),b=R.i(1,6),c=a*(x+b);
+  return N(`Löse die Gleichung: ${a}(x + ${b}) = ${f(c)}`,x,`Klammer auflösen: ${a}x + ${a*b} = ${f(c)}   | ${MI} ${a*b}\n${a}x = ${f(c-a*b)}   | : ${a}\nx = ${f(x)}`,{v:{k:3,a,b,c}});
+});
+reg('g_term','gleichung',true,1,2,(R,lv)=>{
+  const a=R.i(1,6),b=R.i(1,6),p=R.i(2,5),q=R.i(2,5);
+  const T1=[`${p}a + ${q}b`,`${p} · ${a} + ${q} · ${b}`,p*a+q*b];
+  const T2=R.pick([[`${p}(a + b) ${MI} ${q}`,`${p} · (${a} + ${b}) ${MI} ${q}`,p*(a+b)-q],[`a² + ${p}b`,`${a}² + ${p} · ${b}`,a*a+p*b],[`${p}a² ${MI} b`,`${p} · ${a}² ${MI} ${b}`,p*a*a-b]]);
+  const t=lv===1?T1:T2;
+  return N(`Berechne den Wert des Terms ${t[0]} für a = ${a} und b = ${b}.`,t[2],`Einsetzen: ${t[1]}\nPunkt vor Strich: ${f(t[2])}`,{v:{t:t[0],a,b,p,q}});
+});
+reg('g_aufst','gleichung',true,2,3,(R)=>{
+  if(R.n()<0.5){
+    const [g,p]=R.until(()=>[R.i(3,5),R.i(2,3)],a=>a[0]!==a[1]),x=R.i(4,12),K=g+p*x;
+    return MCQ(R,`Ein Taxi kostet ${g} € Grundgebühr und ${p} € pro Kilometer. Eine Fahrt kostet ${K} €. Die Zahl der Kilometer heißt x. Welche Gleichung passt?`,
+      `${p}x + ${g} = ${K}`,[`${g}x + ${p} = ${K}`,`${p+g}x = ${K}`,`${p}x ${MI} ${g} = ${K}`],
+      `Kosten = ${p} € · Kilometer + Grundgebühr\n${p}x + ${g} = ${K}\nLösung: x = ${x} km`,{v:{g,p,K}});
+  }
+  const [s,w]=R.until(()=>[R.pick([20,30,50]),R.pick([5,10,15])],a=>a[0]!==a[1]),x=R.i(3,10),Z=s+w*x;
+  return MCQ(R,`Mia hat ${s} € gespart. Jede Woche legt sie ${w} € dazu. Nach x Wochen hat sie ${Z} €. Welche Gleichung passt?`,
+    `${s} + ${w}x = ${Z}`,[`${s}x + ${w} = ${Z}`,`${s+w}x = ${Z}`,`${s} ${MI} ${w}x = ${Z}`],
+    `Start ${s} € plus ${w} € für jede Woche\n${s} + ${w}x = ${Z}\nLösung: x = ${x} Wochen`,{v:{s,w,Z}});
+});
+reg('g_vereinf','gleichung',true,1,3,(R,lv)=>{
+  if(lv===1){
+    const a=R.i(2,9),b=R.i(2,9),c=R.until(()=>R.i(1,9),v=>a+b-v>=1);
+    return N(`Vereinfache: ${a}x + ${b}x ${MI} ${c}x = ■ · x. Gib die Zahl für ■ an.`,a+b-c,`${a} + ${b} ${MI} ${c} = ${a+b-c}`,{v:{a,b,c}});
+  }
+  const [p,q,r]=R.until(()=>[R.i(2,5),R.i(1,6),R.i(1,4)],([p,q,r])=>r<p&&p+q!==p*q);
+  return MCQ(R,`Vereinfache: ${p}(x + ${q}) ${MI} ${r}x`,lin(p-r,p*q),[lin(p-r,q),lin(p+r,p*q),lin(p-r,p+q)],
+    `Klammer auflösen: ${p}x + ${p*q} ${MI} ${r}x\nZusammenfassen: ${lin(p-r,p*q)}`,{v:{p,q,r}});
+});
+
+/* ===== Lineare Funktionen ===== */
+reg('f_wert','linear',true,1,3,(R,lv)=>{
+  let m,b,x;
+  if(lv===1){m=R.i(1,5);b=R.i(0,6);x=R.i(0,5)}
+  else if(lv===2){m=R.until(()=>R.i(-5,5),v=>v!==0);b=R.i(-5,5);x=R.i(-4,6)}
+  else{m=R.pick([0.5,-0.5,1.5,2.5,-1.5]);b=R.i(-4,4);x=R.i(-4,8)}
+  const y=clean(m*x+b);
+  return N(`Gegeben ist die Funktion y = ${lin(m,b)}. Berechne y für x = ${f(x)}.`,y,
+    `x = ${f(x)} einsetzen:\ny = ${f(m)} · ${par(x)}${b===0?'':' '+sgn(b)} = ${f(y)}`,{v:{m,b,x}});
+});
+reg('f_ablesen','linear',true,1,2,(R,lv)=>{
+  const m=lv===1?R.i(1,5):R.until(()=>R.i(-5,5),v=>v!==0),b=R.until(()=>lv===1?R.i(1,8):R.i(-8,8),v=>v!==0),askM=R.n()<0.5;
+  return N(`Gegeben ist die Funktion y = ${lin(m,b)}. Wie groß ist ${askM?'die Steigung m':'der y-Achsenabschnitt b'}?`,askM?m:b,
+    `Die Gleichung hat die Form y = m · x + b.\nm ist die Zahl vor x: m = ${f(m)}.\nb ist die Zahl allein: b = ${f(b)}.`,{v:{m,b,askM}});
+});
+reg('f_punkt','linear',true,2,3,(R)=>{
+  const m=R.until(()=>R.i(-3,3),v=>v!==0),b=R.i(-4,4),x=R.i(-3,4),yt=m*x+b,yes=R.n()<0.5,y=yes?yt:yt+R.pick([-2,-1,1,2]);
+  return YN(`Liegt der Punkt PA(${f(x)} | ${f(y)}) auf dem Graphen von y = ${lin(m,b)}?`,yes,
+    `Punktprobe: x = ${f(x)} einsetzen\ny = ${f(m)} · ${par(x)}${b===0?'':' '+sgn(b)} = ${f(yt)}\n${yes?'Das passt zum Punkt. Antwort: Ja.':`Der Punkt hat y = ${f(y)}. Das passt nicht. Antwort: Nein.`}`,{v:{m,b,x,y,yes}});
+});
+reg('f_steig2','linear',true,2,3,(R,lv)=>{
+  const m=lv===2?R.until(()=>R.i(-3,4),v=>v!==0):R.pick([0.5,-0.5,1.5,-1.5,2.5]);
+  const dx=lv===2?R.i(1,4):R.pick([2,4]),x1=R.i(-3,3),y1=R.i(-4,4),x2=x1+dx,y2=clean(y1+m*dx);
+  return N(`Eine Gerade geht durch A(${f(x1)} | ${f(y1)}) und B(${f(x2)} | ${f(y2)}). Berechne die Steigung m.`,m,
+    `m = (y₂ ${MI} y₁) : (x₂ ${MI} x₁)\nm = (${f(y2)} ${MI} ${par(y1)}) : (${f(x2)} ${MI} ${par(x1)}) = ${f(y2-y1)} : ${f(dx)} = ${f(m)}`,{v:{x1,y1,x2,y2}});
+});
+reg('f_graph','linear',true,1,3,(R,lv)=>{
+  const m=lv===1?R.pick([1,2,-1,-2,3,-3]):R.pick([1,2,3,-1,-2,-3,0.5,-0.5]),b=R.until(()=>R.i(-3,3),v=>lv===1?v!==0:true);
+  const xs=Math.abs(m)===0.5?2:1,pts=[[0,b],[xs,clean(m*xs+b)]],fig=FG.graph(m,b,pts);
+  if(lv===1)return N('Lies am Graphen den y-Achsenabschnitt b ab.',b,`Der Graph schneidet die y-Achse bei ${f(b)}.\nAlso b = ${f(b)}.`,{fig,v:{m,b,ask:'b'}});
+  if(lv===2)return N('Lies am Graphen die Steigung m ab.',m,`Gehe vom Punkt (0 | ${f(b)}) ${xs===2?'2 Kästchen':'1 Kästchen'} nach rechts. Der Graph geht dann ${f(Math.abs(m*xs))} Kästchen ${m>0?'nach oben':'nach unten'}.\nm = ${f(m*xs)} : ${xs} = ${f(m)}`,{fig,v:{m,b,ask:'m'}});
+  return MCQ(R,'Welche Gleichung gehört zum Graphen?',`y = ${lin(m,b)}`,
+    distract(R,`y = ${lin(m,b)}`,[b!==0?`y = ${lin(b,m)}`:null,b!==0?`y = ${lin(m,-b)}`:null,`y = ${lin(-m,b)}`,`y = ${lin(m,b+1)}`,`y = ${lin(m,b-1)}`].filter(Boolean)),
+    `Der Graph schneidet die y-Achse bei ${f(b)}, also b = ${f(b)}.\nSteigung: m = ${f(m)}.\nGleichung: y = ${lin(m,b)}`,{fig,v:{m,b}});
+});
+reg('f_gl_aus','linear',true,2,3,(R)=>{
+  const m=R.until(()=>R.i(-4,4),v=>v!==0),b=R.until(()=>R.i(-5,5),v=>v!==0&&v!==m&&v!==-m);
+  const wrong=[`y = ${lin(b,m)}`,`y = ${lin(m,-b)}`,`y = ${lin(-m,b)}`];
+  return MCQ(R,`Eine Gerade hat die Steigung m = ${f(m)} und schneidet die y-Achse bei ${f(b)}. Wie lautet die Gleichung?`,`y = ${lin(m,b)}`,wrong,
+    `y = m · x + b mit m = ${f(m)} und b = ${f(b)}\ny = ${lin(m,b)}`,{v:{m,b}});
+});
+reg('f_nullst','linear',true,3,3,(R)=>{
+  const x0=R.until(()=>R.i(-5,6),v=>v!==0),m=R.until(()=>R.i(-4,4),v=>v!==0),b=-m*x0;
+  return N(`Wo schneidet der Graph von y = ${lin(m,b)} die x-Achse? Gib die x-Koordinate an.`,x0,
+    `Auf der x-Achse ist y = 0.\n${lin(m,b)} = 0\n${f(m)}x = ${f(-b)}   | : ${par(m)}\nx = ${f(x0)}`,{v:{m,b}});
+});
+reg('f_text','linear',true,1,2,(R,lv)=>{
+  const g=R.pick([2,5,10]),p=R.pick([0.1,0.2,0.5]),t=R.pick([10,20,30,40,50,100]),K=rd(g+p*t,2);
+  if(lv===1)return N(`Ein Handytarif kostet ${eur(g)} Grundgebühr im Monat und ${eur(p)} pro Minute. Wie viel kostet er bei ${t} Minuten?`,K,
+    `Kosten = Grundgebühr + Preis pro Minute · Minuten\n${f(g)} + ${f(p)} · ${t} = ${f(g)} + ${f(p*t)} = ${eur(K)}`,{unit:'€',v:{g,p,t}});
+  return N(`Ein Handytarif kostet ${eur(g)} Grundgebühr im Monat und ${eur(p)} pro Minute. In diesem Monat zahlt Jan ${eur(K)}. Wie viele Minuten hat er telefoniert?`,t,
+    `${f(K)} ${MI} ${f(g)} = ${eur(K-g)} für die Minuten\n${f(K-g)} : ${f(p)} = ${t} Minuten`,{unit:'min',v:{g,p,K}});
+});
+
+/* ===== Flächen ===== */
+reg('fl_rechteck','flaeche',true,1,2,(R,lv)=>{
+  const a=R.i(3,12),b=R.until(()=>R.i(2,9),v=>v!==a);
+  if(lv===1){
+    const askA=R.n()<0.5;
+    return N(`Ein Rechteck ist ${a} cm lang und ${b} cm breit. Berechne ${askA?'die Fläche':'den Umfang'}.`,askA?a*b:2*(a+b),
+      askA?`A = a · b = ${a} · ${b} = ${a*b} cm²`:`U = 2 · (a + b) = 2 · (${a} + ${b}) = ${2*(a+b)} cm`,{unit:askA?'cm²':'cm',fig:FG.rect(`a = ${a} cm`,`b = ${b} cm`),v:{a,b,askA}});
+  }
+  const byA=R.n()<0.5;
+  return byA?N(`Ein Rechteck hat die Fläche ${a*b} cm² und die Länge a = ${a} cm. Wie breit ist es?`,b,`A = a · b, also b = A : a = ${a*b} : ${a} = ${b} cm`,{unit:'cm',fig:FG.rect(`a = ${a} cm`,'b = ?'),v:{a,b,k:'A'}})
+    :N(`Ein Rechteck hat den Umfang ${2*(a+b)} cm und die Länge a = ${a} cm. Wie breit ist es?`,b,`U = 2 · (a + b)\n${2*(a+b)} : 2 = ${a+b} = a + b\nb = ${a+b} ${MI} ${a} = ${b} cm`,{unit:'cm',fig:FG.rect(`a = ${a} cm`,'b = ?'),v:{a,b,k:'U'}});
+});
+reg('fl_dreieck','flaeche',true,1,2,(R,lv)=>{
+  const g=R.pick([4,6,8,10,12,14]),h=R.i(3,9),A=g*h/2;
+  if(lv===1)return N(`Ein Dreieck hat die Grundseite g = ${g} cm und die Höhe h = ${h} cm. Berechne die Fläche.`,A,`A = g · h : 2 = ${g} · ${h} : 2 = ${f(A)} cm²`,{unit:'cm²',fig:FG.tri(`g = ${g} cm`,`h = ${h} cm`),v:{g,h}});
+  return N(`Ein Dreieck hat die Fläche ${f(A)} cm² und die Grundseite g = ${g} cm. Wie hoch ist das Dreieck?`,h,`A = g · h : 2, also h = 2 · A : g\nh = 2 · ${f(A)} : ${g} = ${h} cm`,{unit:'cm',fig:FG.tri(`g = ${g} cm`,'h = ?'),v:{g,h}});
+});
+reg('fl_trapez','flaeche',true,2,3,(R,lv)=>{
+  const [a,c]=R.until(()=>[R.i(6,14),R.i(3,9)],x=>x[0]>x[1]&&(x[0]+x[1])%2===0),h=R.i(2,8),A=(a+c)/2*h;
+  if(lv===2)return N(`Ein Trapez hat die parallelen Seiten a = ${a} cm und c = ${c} cm und die Höhe h = ${h} cm. Berechne die Fläche.`,A,`A = (a + c) : 2 · h = (${a} + ${c}) : 2 · ${h} = ${f((a+c)/2)} · ${h} = ${f(A)} cm²`,{unit:'cm²',fig:FG.trap(`a = ${a} cm`,`c = ${c} cm`,`h = ${h} cm`),v:{a,c,h}});
+  return N(`Ein Trapez mit a = ${a} cm und c = ${c} cm hat die Fläche ${f(A)} cm². Wie hoch ist es?`,h,`A = (a + c) : 2 · h, also h = A : ((a + c) : 2)\nh = ${f(A)} : ${f((a+c)/2)} = ${h} cm`,{unit:'cm',fig:FG.trap(`a = ${a} cm`,`c = ${c} cm`,'h = ?'),v:{a,c,h,k:'h'}});
+});
+reg('fl_L','flaeche',true,2,3,(R)=>{
+  const W=R.pick([8,10,12,14]),H=R.pick([6,8,9,10]),w=R.pick([2,3,4]),h=R.pick([2,3]),A=W*H-w*h;
+  return N('Der Grundriss eines Raums hat die Form eines L (siehe Skizze, alle Maße in m). Berechne die Fläche.',A,
+    `Ganzes Rechteck: ${W} · ${H} = ${W*H} m²\nFehlendes Stück: ${w} · ${h} = ${w*h} m²\nFläche: ${W*H} ${MI} ${w*h} = ${A} m²`,{unit:'m²',fig:FG.lform(W,H,w,h),v:{W,H,w,h}});
+});
+reg('fl_kreis','flaeche',false,1,3,(R,lv)=>{
+  const r=R.i(2,9),d=2*r;
+  if(lv===1){const a=rd(Math.PI*r*r,1);return N(`Ein Kreis hat den Radius r = ${r} cm. Berechne die Fläche. Runde auf eine Stelle nach dem Komma.`,a,`A = π · r² = π · ${r}² = ${f(Math.PI*r*r,2)} ≈ ${f(a,1)} cm²`,{unit:'cm²',tol:tolT(a),v:{r,k:'A'}})}
+  if(lv===2){
+    if(R.n()<0.5){const u=rd(2*Math.PI*r,1);return N(`Ein Kreis hat den Radius r = ${r} cm. Berechne den Umfang. Runde auf eine Stelle nach dem Komma.`,u,`U = 2 · π · r = 2 · π · ${r} = ${f(2*Math.PI*r,2)} ≈ ${f(u,1)} cm`,{unit:'cm',tol:tolT(u),v:{r,k:'U'}})}
+    const a=rd(Math.PI*r*r,1);return N(`Ein Kreis hat den Durchmesser d = ${d} cm. Berechne die Fläche. Runde auf eine Stelle nach dem Komma.`,a,`r = d : 2 = ${r} cm\nA = π · r² = π · ${r}² ≈ ${f(a,1)} cm²`,{unit:'cm²',tol:tolT(a),v:{r,k:'A'}});
+  }
+  const a=rd(Math.PI*r*r/2,1);
+  return N(`Ein Halbkreis hat den Radius r = ${r} cm. Berechne seine Fläche. Runde auf eine Stelle nach dem Komma.`,a,`Ganzer Kreis: π · ${r}² = ${f(Math.PI*r*r,2)} cm²\nHalber Kreis: ${f(Math.PI*r*r,2)} : 2 ≈ ${f(a,1)} cm²`,{unit:'cm²',tol:tolT(a),v:{r,k:'H'}});
+});
+
+/* ===== Körper ===== */
+const PYR=[[6,4,5],[8,3,5],[10,12,13],[16,6,10],[12,8,10],[24,5,13]];
+const KEG=[[3,4,5],[4,3,5],[6,8,10],[8,6,10],[5,12,13],[9,12,15]];
+const TRI=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20],[7,24,25],[15,20,25],[10,24,26],[20,21,29]];
+const cm=x=>f(x)+' cm';
+reg('ko_wuerfel','koerper',true,1,2,(R,lv)=>{
+  const a=R.i(2,9);
+  return lv===1?N(`Ein Würfel hat die Kante a = ${cm(a)}. Berechne das Volumen.`,a**3,`V = a · a · a = ${a} · ${a} · ${a} = ${a**3} cm³`,{unit:'cm³',fig:FG.quader('a = '+cm(a),'',''),v:{a,k:'V'}})
+    :N(`Ein Würfel hat die Kante a = ${cm(a)}. Berechne die Oberfläche.`,6*a*a,`Ein Würfel hat 6 gleiche Flächen.\nO = 6 · a² = 6 · ${a}² = ${6*a*a} cm²`,{unit:'cm²',fig:FG.quader('a = '+cm(a),'',''),v:{a,k:'O'}});
+});
+reg('ko_quaderV','koerper',true,1,2,(R,lv)=>{
+  const a=R.i(lv===1?3:4,lv===1?10:12),b=R.i(2,8),c=R.i(2,lv===1?8:10);
+  return N(`Ein Quader hat die Kanten a = ${cm(a)}, b = ${cm(b)} und c = ${cm(c)}. Berechne das Volumen.`,a*b*c,`V = a · b · c = ${a} · ${b} · ${c} = ${a*b*c} cm³`,{unit:'cm³',fig:FG.quader('a = '+cm(a),'b = '+cm(b),'c = '+cm(c)),v:{a,b,c}});
+});
+reg('ko_quaderO','koerper',true,2,3,(R)=>{
+  const a=R.i(3,10),b=R.i(2,8),c=R.i(2,9),O=2*(a*b+a*c+b*c);
+  return N(`Ein Quader hat die Kanten a = ${cm(a)}, b = ${cm(b)} und c = ${cm(c)}. Berechne die Oberfläche.`,O,`O = 2 · (a·b + a·c + b·c) = 2 · (${a*b} + ${a*c} + ${b*c}) = ${O} cm²`,{unit:'cm²',fig:FG.quader('a = '+cm(a),'b = '+cm(b),'c = '+cm(c)),v:{a,b,c}});
+});
+reg('ko_komp','koerper',true,2,3,(R)=>{
+  const [a,d]=R.until(()=>[R.i(4,9),R.i(1,3)],x=>x[0]>x[1]),b=R.i(3,6),c=R.i(2,4);
+  return N(`Eine Garage besteht aus zwei Quadern mit gleicher Breite und Höhe. Quader 1: ${a} m lang, ${b} m breit, ${c} m hoch. Quader 2: ${d} m lang, ${b} m breit, ${c} m hoch. Berechne das gesamte Volumen.`,(a+d)*b*c,
+    `Quader 1: ${a} · ${b} · ${c} = ${a*b*c} m³\nQuader 2: ${d} · ${b} · ${c} = ${d*b*c} m³\nGesamt: ${a*b*c} + ${d*b*c} = ${(a+d)*b*c} m³`,{unit:'m³',v:{a,d,b,c}});
+});
+reg('ko_prismaV','koerper',true,2,3,(R)=>{
+  const [k1,k2]=R.until(()=>[R.i(2,9),R.i(2,8)],x=>(x[0]*x[1])%2===0),h=R.i(3,12),G=k1*k2/2;
+  return N(`Ein Prisma hat als Grundfläche ein rechtwinkliges Dreieck mit den Katheten a = ${cm(k1)} und b = ${cm(k2)}. Das Prisma ist h = ${cm(h)} lang. Berechne das Volumen.`,G*h,
+    `G = a · b : 2 = ${k1} · ${k2} : 2 = ${f(G)} cm²\nV = G · h = ${f(G)} · ${h} = ${f(G*h)} cm³`,{unit:'cm³',fig:FG.prisma('a = '+cm(k1),'b = '+cm(k2),'h = '+cm(h)),v:{k1,k2,h}});
+});
+reg('ko_zylV','koerper',false,1,3,(R,lv)=>{
+  const r=lv===3?R.pick([1.5,2.5,3.5]):R.i(2,7),h=R.i(3,12),d=2*r,useD=lv>=2&&R.n()<0.6,V=rd(Math.PI*r*r*h,1);
+  return N(useD?`Ein Zylinder hat den Durchmesser d = ${cm(d)} und die Höhe h = ${cm(h)}. Berechne das Volumen. Runde auf eine Stelle nach dem Komma.`:`Ein Zylinder hat den Radius r = ${cm(r)} und die Höhe h = ${cm(h)}. Berechne das Volumen. Runde auf eine Stelle nach dem Komma.`,V,
+    `${useD?`r = d : 2 = ${f(r)} cm\n`:''}V = π · r² · h = π · ${f(r)}² · ${h} = ${f(Math.PI*r*r*h,2)} ≈ ${f(V,1)} cm³`,{unit:'cm³',tol:tolT(V),fig:useD?FG.zyl('d = '+cm(d),'h = '+cm(h),true):FG.zyl('r = '+cm(r),'h = '+cm(h)),v:{r,h}});
+});
+reg('ko_zylO','koerper',false,2,3,(R)=>{
+  const r=R.i(2,7),h=R.i(3,12),O=rd(2*Math.PI*r*r+2*Math.PI*r*h,1);
+  return N(`Ein Zylinder hat den Radius r = ${cm(r)} und die Höhe h = ${cm(h)}. Berechne die Oberfläche. Runde auf eine Stelle nach dem Komma.`,O,
+    `O = 2 · π · r² + 2 · π · r · h\nO = 2 · π · ${r}² + 2 · π · ${r} · ${h} ≈ ${f(O,1)} cm²\nBoden und Deckel zählen beide.`,{unit:'cm²',tol:tolT(O),fig:FG.zyl('r = '+cm(r),'h = '+cm(h)),v:{r,h}});
+});
+reg('ko_zylM','koerper',false,2,3,(R)=>{
+  const r=R.i(2,7),h=R.i(3,12),M=rd(2*Math.PI*r*h,1);
+  return N(`Ein Zylinder hat den Radius r = ${cm(r)} und die Höhe h = ${cm(h)}. Berechne die Mantelfläche. Runde auf eine Stelle nach dem Komma.`,M,
+    `M = 2 · π · r · h = 2 · π · ${r} · ${h} ≈ ${f(M,1)} cm²\nAbgerollt ist der Mantel ein Rechteck.`,{unit:'cm²',tol:tolT(M),fig:FG.zyl('r = '+cm(r),'h = '+cm(h)),v:{r,h}});
+});
+reg('ko_pyrV','koerper',true,1,2,(R)=>{
+  const a=R.i(2,10),h=3*R.i(1,4),V=a*a*h/3;
+  return N(`Eine quadratische Pyramide hat die Grundkante a = ${cm(a)} und die Höhe h = ${cm(h)}. Berechne das Volumen.`,V,`V = ⅓ · a² · h = ⅓ · ${a}² · ${h} = ${f(V)} cm³`,{unit:'cm³',fig:FG.pyr('a = '+cm(a),'h = '+cm(h)),v:{a,h}});
+});
+reg('ko_kegelV','koerper',false,2,3,(R)=>{
+  const r=R.i(2,7),h=R.i(3,12),V=rd(Math.PI*r*r*h/3,1);
+  return N(`Ein Kegel hat den Radius r = ${cm(r)} und die Höhe h = ${cm(h)}. Berechne das Volumen. Runde auf eine Stelle nach dem Komma.`,V,
+    `V = ⅓ · π · r² · h = ⅓ · π · ${r}² · ${h} ≈ ${f(V,1)} cm³`,{unit:'cm³',tol:tolT(V),fig:FG.kegel('r = '+cm(r),'h = '+cm(h)),v:{r,h}});
+});
+reg('ko_kugelV','koerper',false,2,3,(R)=>{
+  const r=R.i(2,9),V=rd(4/3*Math.PI*r**3,1);
+  return N(`Eine Kugel hat den Radius r = ${cm(r)}. Berechne das Volumen. Runde auf eine Stelle nach dem Komma.`,V,`V = 4/3 · π · r³ = 4/3 · π · ${r}³ ≈ ${f(V,1)} cm³`,{unit:'cm³',tol:tolT(V),fig:FG.kugel('r = '+cm(r)),v:{r}});
+});
+reg('ko_kegelM','koerper',false,3,3,(R)=>{
+  const k=R.pick(KEG),M=rd(Math.PI*k[0]*k[2],1);
+  return N(`Ein Kegel hat den Radius r = ${cm(k[0])} und die Höhe h = ${cm(k[1])}. Berechne die Mantelfläche. Runde auf eine Stelle nach dem Komma.`,M,
+    `Mantellinie: s = √(r² + h²) = √(${k[0]}² + ${k[1]}²) = ${k[2]} cm\nM = π · r · s = π · ${k[0]} · ${k[2]} ≈ ${f(M,1)} cm²`,{unit:'cm²',tol:tolT(M),fig:FG.kegel('r = '+cm(k[0]),'h = '+cm(k[1]),'s = ?'),v:{r:k[0],h:k[1]}});
+});
+reg('ko_pyrM','koerper',true,3,3,(R)=>{
+  const p=R.pick(PYR),M=2*p[0]*p[2];
+  return N(`Eine quadratische Pyramide hat die Grundkante a = ${cm(p[0])} und die Höhe h = ${cm(p[1])}. Berechne die Mantelfläche.`,M,
+    `Seitenhöhe: hₛ = √(h² + (a : 2)²) = √(${p[1]}² + ${p[0]/2}²) = ${p[2]} cm\nM = 4 · a · hₛ : 2 = 4 · ${p[0]} · ${p[2]} : 2 = ${M} cm²`,{unit:'cm²',fig:FG.pyr('a = '+cm(p[0]),'h = '+cm(p[1]),'hₛ = ?'),v:{a:p[0],h:p[1]}});
+});
+reg('ko_hoehe','koerper',true,3,3,(R)=>{
+  const a=R.i(2,9),h=3*R.i(1,4),V=a*a*h/3;
+  return N(`Eine quadratische Pyramide hat die Grundkante a = ${cm(a)} und das Volumen V = ${f(V)} cm³. Wie hoch ist sie?`,h,`V = ⅓ · a² · h, also h = 3 · V : a²\nh = 3 · ${f(V)} : ${a*a} = ${h} cm`,{unit:'cm',fig:FG.pyr('a = '+cm(a),'h = ?'),v:{a,V}});
+});
+reg('ko_liter','koerper',true,2,3,(R)=>{
+  const a=R.pick([20,25,30,40,50,60,80,100]),b=R.pick([20,25,30,40,50]),c=R.pick([20,30,40,50]),V=a*b*c/1000;
+  return N(`Ein Aquarium ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Wie viele Liter Wasser passen höchstens hinein?`,V,`V = ${a} · ${b} · ${c} = ${f(a*b*c)} cm³\n1 Liter = 1 000 cm³\n${f(a*b*c)} : 1 000 = ${f(V,3)} Liter`,{unit:'l',v:{a,b,c}});
+});
+
+/* ===== Pythagoras ===== */
+reg('py_hyp','pyth',true,1,2,(R,lv)=>{
+  const t=R.pick(lv===1?TRI.slice(0,3):TRI);
+  return N(`In einem rechtwinkligen Dreieck sind die Katheten a = ${cm(t[0])} und b = ${cm(t[1])} lang. Berechne die Hypotenuse c.`,t[2],
+    `c² = a² + b² = ${t[0]}² + ${t[1]}² = ${t[0]**2} + ${t[1]**2} = ${t[2]**2}\nc = √${t[2]**2} = ${t[2]} cm`,{unit:'cm',fig:FG.rtri('a = '+cm(t[0]),'b = '+cm(t[1]),'c = ?'),v:{a:t[0],b:t[1]}});
+});
+reg('py_kath','pyth',true,1,2,(R)=>{
+  const t=R.pick(TRI);
+  return N(`In einem rechtwinkligen Dreieck ist die Hypotenuse c = ${cm(t[2])} und die Kathete a = ${cm(t[0])}. Berechne die Kathete b.`,t[1],
+    `b² = c² ${MI} a² = ${t[2]}² ${MI} ${t[0]}² = ${t[2]**2} ${MI} ${t[0]**2} = ${t[1]**2}\nb = √${t[1]**2} = ${t[1]} cm`,{unit:'cm',fig:FG.rtri('a = '+cm(t[0]),'b = ?','c = '+cm(t[2])),v:{c:t[2],a:t[0]}});
+});
+reg('py_alltag','pyth',true,1,3,(R)=>{
+  const t=R.pick(TRI),k=R.i(0,2);
+  if(k===0)return N(`Eine Leiter ist ${f(t[2])} m lang. Sie steht ${f(t[0])} m von der Hauswand entfernt. Wie hoch reicht sie an der Wand?`,t[1],
+    `Wand, Boden und Leiter bilden ein rechtwinkliges Dreieck. Die Leiter ist die Hypotenuse.\nh² = ${t[2]}² ${MI} ${t[0]}² = ${t[2]**2} ${MI} ${t[0]**2} = ${t[1]**2}\nh = ${t[1]} m`,{unit:'m',fig:FG.rtri('Abstand = '+f(t[0])+' m','Höhe = ?','Leiter = '+f(t[2])+' m'),v:{c:t[2],a:t[0]}});
+  if(k===1)return N(`Ein Rechteck ist ${f(t[0])} cm lang und ${f(t[1])} cm breit. Wie lang ist die Diagonale?`,t[2],
+    `Die Diagonale ist die Hypotenuse.\nd² = ${t[0]}² + ${t[1]}² = ${t[0]**2+t[1]**2}\nd = ${t[2]} cm`,{unit:'cm',fig:FG.rect('a = '+f(t[0])+' cm','b = '+f(t[1])+' cm','d = ?'),v:{a:t[0],b:t[1]}});
+  return N(`Lea geht ${f(t[0])} m nach Osten und dann ${f(t[1])} m nach Norden. Wie weit ist sie jetzt in der Luftlinie vom Start entfernt?`,t[2],
+    `Der Weg bildet ein rechtwinkliges Dreieck. Die Luftlinie ist die Hypotenuse.\nc² = ${t[0]}² + ${t[1]}² = ${t[0]**2+t[1]**2}\nc = ${t[2]} m`,{unit:'m',fig:FG.rtri('Osten: '+f(t[0])+' m','Norden: '+f(t[1])+' m','Luftlinie = ?'),v:{a:t[0],b:t[1]}});
+});
+reg('py_tr','pyth',false,3,3,(R)=>{
+  const [a,b]=R.until(()=>[R.i(3,15),R.i(3,15)],x=>!Number.isInteger(Math.sqrt(x[0]**2+x[1]**2))),askC=R.n()<0.6;
+  if(askC){const c=rd(Math.sqrt(a*a+b*b),1);return N(`In einem rechtwinkligen Dreieck sind die Katheten a = ${cm(a)} und b = ${cm(b)} lang. Berechne die Hypotenuse. Runde auf eine Stelle nach dem Komma.`,c,
+    `c = √(a² + b²) = √(${a*a} + ${b*b}) = √${a*a+b*b} ≈ ${f(c,1)} cm`,{unit:'cm',tol:tolT(c),fig:FG.rtri('a = '+cm(a),'b = '+cm(b),'c = ?'),v:{a,b,k:'c'}})}
+  const c=R.i(12,20),a2=R.until(()=>R.i(4,c-3),v=>!Number.isInteger(Math.sqrt(c*c-v*v))),b2=rd(Math.sqrt(c*c-a2*a2),1);
+  return N(`In einem rechtwinkligen Dreieck ist die Hypotenuse c = ${cm(c)} und die Kathete a = ${cm(a2)}. Berechne die Kathete b. Runde auf eine Stelle nach dem Komma.`,b2,
+    `b = √(c² ${MI} a²) = √(${c*c} ${MI} ${a2*a2}) = √${c*c-a2*a2} ≈ ${f(b2,1)} cm`,{unit:'cm',tol:tolT(b2),fig:FG.rtri('a = '+cm(a2),'b = ?','c = '+cm(c)),v:{c,a:a2,k:'b'}});
+});
+reg('py_umkehr','pyth',true,1,3,(R)=>{
+  const t=R.pick(TRI.slice(0,7)),yes=R.n()<0.5;
+  let s=[...t];
+  if(!yes)s=R.until(()=>{const z=[...t];z[R.i(0,2)]+=R.pick([-1,1,2]);return z},z=>{const o=[...z].sort((x,y)=>x-y);return o[0]>0&&o[0]+o[1]>o[2]&&o[0]**2+o[1]**2!==o[2]**2});
+  const ord=R.shuffle(s);
+  const [a,b,c]=[...s].sort((x,y)=>x-y);
+  return YN(`Ein Dreieck hat die Seiten ${ord.map(v=>f(v)+' cm').join(', ')}. Ist das Dreieck rechtwinklig?`,yes,
+    `Prüfe mit den Quadraten (längste Seite = c):\n${a}² + ${b}² = ${a*a} + ${b*b} = ${a*a+b*b}\n${c}² = ${c*c}\n${yes?'Die Zahlen sind gleich. Antwort: Ja.':'Die Zahlen sind nicht gleich. Antwort: Nein.'}`,{v:{sides:s,yes}});
+});
+
+/* ===== Größen & Maßstab ===== */
+const UN=[
+  [1,'m','cm',100],[1,'km','m',1000],[1,'kg','g',1000],[1,'l','ml',1000],[1,'cm','mm',10],[1,'t','kg',1000],[1,'m','mm',1000],
+  [2,'m²','cm²',10000],[2,'ha','m²',10000],[2,'m³','l',1000],[2,'h','min',60],[2,'cm²','mm²',100],[2,'l','cm³',1000],
+  [3,'min','s',60],[3,'d','h',24],[3,'km²','ha',100],[3,'m³','cm³',1000000],[3,'kg','mg',1000000]
+];
+reg('e_umrechnen','groessen',true,1,3,(R,lv)=>{
+  const [,u1,u2,k]=R.pick(UN.filter(u=>u[0]<=lv&&(lv===1||u[0]>=lv-1)));
+  const back=R.n()<0.5;
+  const vals=[2,3,5,0.5,1.5,2.5,4,7,12,0.25,4.5];
+  const small=R.pick(vals),big=rd(small*k,6);
+  const [src,su,res,ru]=back?[big,u2,small,u1]:[small,u1,big,u2];
+  return N(`Rechne um: ${f(src,6)} ${su} = ___ ${ru}`,res,
+    `1 ${u1} = ${f(k,0)} ${u2}\n${back?`${f(src,6)} : ${f(k,0)} = ${f(res,6)}`:`${f(src,6)} · ${f(k,0)} = ${f(res,6)}`}`,{unit:ru,v:{src,k,back,res}});
+});
+reg('e_geschw','groessen',true,1,3,(R,lv)=>{
+  if(lv===1){
+    const [v,t]=R.until(()=>[R.pick([30,48,60,72,90,120]),R.pick([10,15,20,30,40,45])],x=>Number.isInteger(x[0]*x[1]*10/60));
+    const s=v*t/60;
+    return N(`Ein Auto fährt mit ${v} km/h. Wie weit kommt es in ${t} Minuten?`,s,`${t} min = ${t} : 60 h\ns = v · t = ${v} · ${t} : 60 = ${f(s)} km`,{unit:'km',v:{v,t}});
+  }
+  if(lv===2){
+    const [v,t]=R.until(()=>[R.pick([30,60,90,120,48,72]),R.pick([10,20,30,40,45,90])],x=>Number.isInteger(x[0]*x[1]*10/60));
+    const s=v*t/60;
+    return N(`Ein Zug fährt ${f(s)} km weit. Er fährt mit ${v} km/h. Wie viele Minuten braucht er?`,t,`t = s : v = ${f(s)} : ${v} h\n${f(s)} : ${v} · 60 = ${t} Minuten`,{unit:'min',v:{s,v}});
+  }
+  const [s,t]=R.until(()=>[R.pick([10,15,20,30,45,60]),R.pick([20,30,40,45,60,90])],x=>Number.isInteger(x[0]*60/x[1]));
+  const v=s*60/t;
+  return N(`Mia fährt ${s} km in ${t} Minuten mit dem Rad. Wie groß ist ihre Geschwindigkeit in km/h?`,v,`${t} Minuten = ${f(t/60,4)} h\nv = s : t = ${s} : ${f(t/60,4)} = ${f(v)} km/h`,{unit:'km/h',v:{s,t}});
+});
+reg('e_massstab','groessen',true,2,3,(R,lv)=>{
+  const sc=R.pick(lv===2?[100,200,500,1000]:[5000,10000,25000,50000,100000]),km=sc>=5000;
+  if(R.n()<0.6){
+    const c=R.pick([2,3,4,5,6,8,10,12]),real=c*sc,a=km?real/100000:real/100;
+    return N(`Eine Karte hat den Maßstab 1 : ${f(sc,0)}. Eine Strecke ist auf der Karte ${c} cm lang. Wie lang ist sie in Wirklichkeit (in ${km?'km':'m'})?`,a,
+      `${c} cm · ${f(sc,0)} = ${f(real,0)} cm in Wirklichkeit\n${f(real,0)} cm = ${f(a,6)} ${km?'km':'m'}`,{unit:km?'km':'m',v:{sc,c,km}});
+  }
+  const c=R.pick([2,3,4,5,6,8]),real=c*sc,a=km?real/100000:real/100;
+  return N(`Eine Strecke ist in Wirklichkeit ${f(a,6)} ${km?'km':'m'} lang. Wie lang ist sie auf einer Karte mit dem Maßstab 1 : ${f(sc,0)} (in cm)?`,c,
+    `${f(a,6)} ${km?'km':'m'} = ${f(real,0)} cm\n${f(real,0)} : ${f(sc,0)} = ${c} cm`,{unit:'cm',v:{sc,c,km}});
+});
+
+/* ===== Dreisatz ===== */
+reg('d_prop','dreisatz',true,1,3,(R,lv)=>{
+  const it=R.pick([['Äpfel','kg'],['Stoff','m'],['Benzin','l'],['Nudeln','kg'],['Brötchen','Stück']]);
+  const u=R.pick(lv===1?[1,2,3,4,5]:[0.8,1.2,1.5,2.5,4,6]),n1=R.pick([2,3,4,5,10]),n2=R.until(()=>R.pick([1,2,3,4,5,6,8,10,12,15,20]),v=>v!==n1);
+  const p1=rd(u*n1,2),p2=rd(u*n2,2);
+  return N(`${n1} ${it[1]} ${it[0]} kosten ${eur(p1)}. Wie viel kosten ${n2} ${it[1]}?`,p2,
+    `${n1} ${it[1]} → ${eur(p1)}\n1 ${it[1]} → ${f(p1)} : ${n1} = ${eur(u)}\n${n2} ${it[1]} → ${f(u)} · ${n2} = ${eur(p2)}`,{unit:'€',v:{u,n1,n2}});
+});
+reg('d_anti','dreisatz',true,1,3,(R)=>{
+  const w=R.pick([2,3,4,6,8]),d=R.pick([6,8,9,12,15]),Pp=w*d,w2=R.until(()=>R.pick([1,2,3,4,6,8,9,12]),v=>v!==w&&Pp%v===0);
+  const c=R.pick([['Arbeiter','Tage','brauchen'],['Pumpen','Stunden','brauchen']]);
+  return N(`${w} ${c[0]} ${c[2]} ${d} ${c[1]} für eine Arbeit. Wie viele ${c[1]} ${c[2]} ${w2} ${c[0]}?`,Pp/w2,
+    `Mehr ${c[0]}, weniger ${c[1]}: Das Produkt bleibt gleich.\n${w} · ${d} = ${Pp}\n${Pp} : ${w2} = ${f(Pp/w2)} ${c[1]}`,{unit:c[1]==='Tage'?'Tage':'Stunden',v:{w,d,w2}});
+});
+reg('d_tabelle','dreisatz',true,1,3,(R)=>{
+  const k=R.i(2,6),kind=R.pick(['prop','anti','none']),xs=[1,2,3,4];
+  let ys,right;
+  if(kind==='prop'){ys=xs.map(x=>k*x);right='proportional'}
+  else if(kind==='anti'){ys=[12,6,4,3].map(v=>v*k);right='antiproportional'}
+  else{const b=R.i(1,4);ys=xs.map(x=>k*x+b);right='weder noch'}
+  return MCQ(R,`Die Tabelle zeigt eine Zuordnung. Welche Aussage stimmt?\nx:  ${xs.join('  |  ')}\ny:  ${ys.join('  |  ')}`,right,['proportional','antiproportional','weder noch'].filter(x=>x!==right),
+    kind==='prop'?`y : x ist immer gleich: ${ys.map((y,i)=>f(y/xs[i])).join(', ')}.\nAlso proportional.`:kind==='anti'?`x · y ist immer gleich: ${ys.map((y,i)=>f(y*xs[i])).join(', ')}.\nAlso antiproportional.`:`y : x ist nicht immer gleich (${ys.map((y,i)=>f(y/xs[i],2)).join(', ')}) und x · y auch nicht.\nAlso weder noch.`,{v:{xs,ys,kind}});
+});
+
+/* ===== Statistik & Wahrscheinlichkeit ===== */
+reg('s_mittel','stoch',true,1,3,(R,lv)=>{
+  const n=lv===1?5:6,mu=R.i(6,16),vals=R.until(()=>{const a=Array.from({length:n-1},()=>R.i(2,24));a.push(n*mu-a.reduce((s,v)=>s+v,0));return a},a=>a[n-1]>=2&&a[n-1]<=26&&new Set(a).size>=n-1);
+  const ord=R.shuffle(vals);
+  return N(`${n} Schüler brauchen für den Schulweg ${ord.join(', ')} Minuten. Berechne den Mittelwert.`,mu,`Summe: ${ord.join(' + ')} = ${n*mu}\nMittelwert: ${n*mu} : ${n} = ${mu} Minuten`,{unit:'min',v:{vals:ord}});
+});
+reg('s_median','stoch',true,1,3,(R,lv)=>{
+  const n=lv===1?5:R.pick([5,6,6]),vals=R.until(()=>Array.from({length:n},()=>R.i(1,20)),a=>new Set(a).size===n);
+  const s=[...vals].sort((a,b)=>a-b),med=n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;
+  return N(`Gegeben sind die Werte: ${vals.join(', ')}. Bestimme den Median.`,med,
+    `Zuerst sortieren: ${s.join(', ')}\n${n%2?`Der mittlere Wert ist der Median: ${med}`:`Die beiden mittleren Werte sind ${s[n/2-1]} und ${s[n/2]}.\nMedian: (${s[n/2-1]} + ${s[n/2]}) : 2 = ${f(med)}`}`,{v:{vals}});
+});
+reg('s_kenn','stoch',true,1,3,(R)=>{
+  const askS=R.n()<0.5;
+  if(askS){const vals=R.until(()=>Array.from({length:6},()=>R.i(2,30)),a=>new Set(a).size===6),mx=Math.max(...vals),mn=Math.min(...vals);
+    return N(`Bei einem Test erreichen sechs Schüler diese Punktzahlen: ${vals.join(', ')}. Berechne die Spannweite.`,mx-mn,`Größter Wert: ${mx}, kleinster Wert: ${mn}\nSpannweite = ${mx} ${MI} ${mn} = ${mx-mn}`,{v:{vals}})}
+  const m=R.i(2,9),rest=R.until(()=>Array.from({length:4},()=>R.i(2,9)),a=>a.every(v=>v!==m)&&new Set(a).size===4);
+  const vals=R.shuffle([m,m,m,...rest.slice(0,3)]);
+  return N(`In einer Klasse werden die Schuhgrößen gezählt: ${vals.join(', ')}. Gib den Modus an (den häufigsten Wert).`,m,`Zähle, wie oft jeder Wert vorkommt.\n${m} kommt dreimal vor, die anderen Werte nur einmal.\nModus: ${m}`,{v:{vals,m}});
+});
+reg('s_diagramm','stoch',true,1,3,(R,lv)=>{
+  const labels=['Bus','Fahrrad','zu Fuß','Auto'],way=i=>i===2?'zu Fuß':'mit dem '+labels[i],sh=R.pick([[40,30,20,10],[35,30,25,10],[45,25,20,10],[30,30,25,15],[50,25,15,10],[25,25,35,15],[40,35,15,10]]);
+  const S=R.pick([20,40,60,80,100,200]),sh2=R.shuffle(sh),vals=sh2.map(p=>p*S/100),fig=FG.bar(labels,vals);
+  const k=R.i(0,3);
+  if(lv===1)return N('Das Diagramm zeigt, wie Personen zur Arbeit kommen. Wie viele Personen wurden insgesamt befragt?',S,`Alle Säulen addieren: ${vals.map(v=>f(v)).join(' + ')} = ${f(S)}`,{fig,v:{vals}});
+  if(lv===2){
+    const j=R.until(()=>R.i(0,3),v=>v!==k&&vals[v]!==vals[k]),big=vals[k]>vals[j]?k:j,sm=big===k?j:k;
+    return N(`Das Diagramm zeigt, wie Personen zur Arbeit kommen. Wie viele Personen mehr kommen ${way(big)} als ${way(sm)}?`,vals[big]-vals[sm],
+      `${labels[big]}: ${f(vals[big])}, ${labels[sm]}: ${f(vals[sm])}\nUnterschied: ${f(vals[big])} ${MI} ${f(vals[sm])} = ${f(vals[big]-vals[sm])}`,{fig,v:{vals,big,sm}});
+  }
+  return N(`Das Diagramm zeigt, wie Personen zur Arbeit kommen. Wie viel Prozent der Befragten kommen ${way(k)}?`,sh2[k],`Alle Befragten: ${f(S)} (Summe der Säulen)\np = ${f(vals[k])} : ${f(S)} · 100 = ${f(sh2[k])} %`,{fig,unit:'%',v:{vals,k}});
+});
+reg('s_laplace','stoch',true,1,3,(R,lv)=>{
+  if(lv===1){
+    const r=R.i(2,8),b=R.until(()=>R.i(2,8),v=>v!==r),n=r+b,[pn,pd]=FRA(r,n);
+    return N(`In einer Urne liegen ${r} rote und ${b} blaue Kugeln. Man zieht eine Kugel ohne hinzusehen. Wie groß ist die Wahrscheinlichkeit für „rot“? Gib das Ergebnis als gekürzten Bruch an.`,pn/pd,
+      `günstige Fälle: ${r} (rote Kugeln)\nalle Fälle: ${n}\nP = ${fr(r,n)}${pn===r?'':` = ${fr(pn,pd)}`}`,{red:true,fr:[pn,pd],disp:fr(pn,pd),v:{fav:r,all:n}});
+  }
+  if(lv===2){
+    const ev=R.pick([['eine gerade Zahl',3],['eine Primzahl',3],['eine Zahl größer als 4',2],['eine Zahl kleiner als 3',2],['eine 6',1],['eine Zahl, die durch 3 teilbar ist',2]]),[pn,pd]=FRA(ev[1],6);
+    const why={'eine gerade Zahl':'2, 4, 6','eine Primzahl':'2, 3, 5','eine Zahl größer als 4':'5, 6','eine Zahl kleiner als 3':'1, 2','eine 6':'6','eine Zahl, die durch 3 teilbar ist':'3, 6'}[ev[0]];
+    return N(`Ein Würfel wird einmal geworfen. Wie groß ist die Wahrscheinlichkeit für ${ev[0]}? Gib das Ergebnis als gekürzten Bruch an.`,pn/pd,
+      `günstige Fälle: ${why} (${ev[1]} Stück)\nalle Fälle: 6\nP = ${fr(ev[1],6)}${pn===ev[1]?'':` = ${fr(pn,pd)}`}`,{red:true,fr:[pn,pd],disp:fr(pn,pd),v:{fav:ev[1],all:6}});
+  }
+  const t=R.i(0,1);
+  if(t===0){const [pn,pd]=[1,4];return N('Eine Münze wird zweimal geworfen. Wie groß ist die Wahrscheinlichkeit für zweimal „Zahl“? Gib das Ergebnis als gekürzten Bruch an.',pn/pd,
+    `Pfadregel: ${fr(1,2)} · ${fr(1,2)} = ${fr(1,4)}`,{red:true,fr:[1,4],disp:fr(1,4),v:{fav:1,all:4}})}
+  const r=R.i(1,3),n=R.pick([4,5,6]);
+  const [pn,pd]=FRA(r*r,n*n);
+  return N(`Ein Glücksrad hat ${n} gleich große Felder. ${r} Feld${r>1?'er sind':' ist'} rot. Das Rad wird zweimal gedreht. Wie groß ist die Wahrscheinlichkeit für zweimal „rot“? Gib das Ergebnis als gekürzten Bruch an.`,pn/pd,
+    `Pfadregel: Die Wahrscheinlichkeiten werden multipliziert.\n${fr(r,n)} · ${fr(r,n)} = ${fr(r*r,n*n)}${pn===r*r?'':` = ${fr(pn,pd)}`}`,{red:true,fr:[pn,pd],disp:fr(pn,pd),v:{fav:r*r,all:n*n}});
+});
+
+/* ---------- Kontext-Aufgaben (Teil 2) ---------- */
+const CTX=[];
+function CX(id,area,title,fn){CTX.push({id,area,title,fn})}
+CX('c_teich','geo','Gartenteich',R=>{
+  const a=R.pick([3,4,5,6]),b=R.pick([2,3,4]),t=R.pick([1,1.2,1.5]),V=rd(a*b*t,2),Li=V*1000,z=R.pick([40,50,60,80,100,120,150]),min=rd(Li/z,0);
+  return{intro:`Familie Aydın baut im Garten einen Teich. Er ist ${f(a)} m lang, ${f(b)} m breit und ${f(t)} m tief (Skizze).`,
+    fig:FG.quader('l = '+f(a)+' m','b = '+f(b)+' m','t = '+f(t)+' m'),
+    parts:[
+      N('Berechne das Volumen des Teichs in m³.',V,`V = l · b · t = ${f(a)} · ${f(b)} · ${f(t)} = ${f(V)} m³`,{unit:'m³',topic:'koerper',v:{V}}),
+      N('Wie viele Liter Wasser passen in den Teich?',Li,`1 m³ = 1 000 l\n${f(V)} · 1 000 = ${f(Li)} Liter`,{unit:'l',topic:'groessen',v:{Li}}),
+      N(`Das Wasser läuft mit ${z} Litern pro Minute in den Teich. Nach wie vielen Minuten ist er voll? Runde auf ganze Minuten.`,min,`${f(Li)} : ${z} = ${f(Li/z,2)}\nRund ${f(min,0)} Minuten`,{unit:'min',tol:0.51,pts:2,topic:'dreisatz',v:{Li,z}})
+    ]};
+});
+CX('c_tarif','fkt','Handytarife',R=>{
+  const [pa,q,gs]=R.pick([[0.10,0.20,[5,8,10]],[0.05,0.15,[5,8,10]],[0.10,0.25,[6,9,12]]]),g=R.pick(gs),x=rd(g/(q-pa),6),t=R.pick([40,60,100,150]),cA=rd(g+pa*t,2);
+  return{intro:`Zwei Handytarife im Vergleich. Tarif A: ${eur(g)} Grundgebühr im Monat und ${eur(pa)} pro Minute. Tarif B: keine Grundgebühr, ${eur(q)} pro Minute.`,fig:'',
+    parts:[
+      N(`Wie viel kostet Tarif A bei ${t} Minuten im Monat?`,cA,`${f(g)} + ${f(pa)} · ${t} = ${f(g)} + ${f(pa*t)} = ${eur(cA)}`,{unit:'€',topic:'linear',v:{g,pa,t}}),
+      N('Bei wie vielen Minuten im Monat kosten beide Tarife gleich viel?',x,`Gleichsetzen: ${f(g)} + ${f(pa)}x = ${f(q)}x\n${f(g)} = ${f(q-pa)}x   | : ${f(q-pa)}\nx = ${f(x)} Minuten`,{unit:'min',pts:2,topic:'linear',v:{g,pa,q}}),
+      MCQ(R,'Für Tarif A ist x die Zahl der Minuten und y die Kosten in €. Welche Gleichung passt?',`y = ${lin(pa,g)}`,[`y = ${lin(g,pa)}`,`y = ${f(g+pa)}x`,`y = ${f(q)}x`],`y = Preis pro Minute · x + Grundgebühr\ny = ${lin(pa,g)}`,{topic:'linear',v:{pa,g}})
+    ]};
+});
+CX('c_rabatt','proz','Laptop im Angebot',R=>{
+  const P0=R.pick([240,320,480,600,800,1200]),p=R.pick([10,15,20,25]),W=P0*p/100,A=P0-W,B=rd(A*0.97,2);
+  return{intro:`Ein Laptop kostet ${eur(P0)}. Im Angebot gibt es ${p} % Rabatt.`,fig:'',
+    parts:[
+      N('Wie viel Euro spart man durch den Rabatt?',W,`${p} % von ${f(P0)} € = ${f(P0)} · ${p} : 100 = ${f(W)} €`,{unit:'€',topic:'prozent',v:{P0,p}}),
+      N('Wie viel kostet der Laptop im Angebot?',A,`${f(P0)} € ${MI} ${f(W)} € = ${f(A)} €`,{unit:'€',topic:'prozent',v:{P0,p}}),
+      N('Bei Barzahlung gibt der Händler zusätzlich 3 % Skonto (ein weiterer Nachlass) auf den Angebotspreis. Wie viel zahlt Herr Weber bei Barzahlung?',B,`Er zahlt 97 % vom Angebotspreis.\n${f(A)} · 0,97 = ${f(A*0.97,3)} € ≈ ${eur(B)}`,{unit:'€',tol:0.011,pts:2,topic:'prozent',v:{A}})
+    ]};
+});
+CX('c_umfrage','stoch','Umfrage zum Schulweg',R=>{
+  const labels=['Bus','Fahrrad','zu Fuß','Auto'],sh=R.shuffle(R.pick([[40,30,20,10],[35,30,25,10],[45,25,20,10],[30,30,25,15],[50,25,15,10],[25,25,35,15],[40,35,15,10]])),S=R.pick([40,60,80,100,200,300]);
+  const vals=sh.map(p=>p*S/100),kw=R.i(0,3),ka=R.until(()=>R.i(0,3),v=>v!==kw);
+  const nm=i=>i===2?'zu Fuß':labels[i];
+  return{intro:'Eine Schule befragt alle Schülerinnen und Schüler einer Jahrgangsstufe: „Wie kommst du zur Schule?“ Das Diagramm zeigt die Ergebnisse.',fig:FG.bar(labels,vals),
+    parts:[
+      N('Wie viele Schülerinnen und Schüler wurden befragt?',S,`Alle Säulen addieren: ${vals.map(v=>f(v)).join(' + ')} = ${f(S)}`,{topic:'stoch',v:{vals}}),
+      N(`Wie viel Prozent der Befragten ${kw===2?'gehen zu Fuß':'fahren mit dem '+labels[kw]}?`,sh[kw],`p = ${f(vals[kw])} : ${f(S)} · 100 = ${f(sh[kw])} %`,{unit:'%',topic:'prozent',v:{vals,kw}}),
+      N(`Die Ergebnisse werden in einem Kreisdiagramm gezeichnet. Welchen Winkel hat der Kreisausschnitt für „${nm(ka)}“?`,rd(sh[ka]*3.6,6),`Der ganze Kreis hat 360°. ${f(sh[ka])} % davon:\n360° · ${f(sh[ka])} : 100 = ${f(sh[ka]*3.6)}°`,{unit:'°',pts:2,topic:'prozent',v:{p:sh[ka]}})
+    ]};
+});
+CX('c_sport','geo','Sportplatz',R=>{
+  const a=R.pick([80,90,100]),b=R.pick([50,60,70]),d=rd(Math.sqrt(a*a+b*b),1),t=rd(d/6,1);
+  return{intro:`Ein rechteckiger Sportplatz ist ${a} m lang und ${b} m breit.`,fig:FG.rect(a+' m',b+' m','d = ?'),
+    parts:[
+      N('Um den Platz kommt ein Zaun. Wie lang ist der Zaun?',2*(a+b),`U = 2 · (a + b) = 2 · (${a} + ${b}) = ${2*(a+b)} m`,{unit:'m',topic:'flaeche',v:{a,b}}),
+      N('Wie groß ist die Fläche des Platzes?',a*b,`A = a · b = ${a} · ${b} = ${f(a*b)} m²`,{unit:'m²',topic:'flaeche',v:{a,b}}),
+      N('Wie lang ist die Diagonale des Platzes? Runde auf eine Stelle nach dem Komma.',d,`d² = a² + b² = ${a}² + ${b}² = ${f(a*a+b*b)}\nd = √${f(a*a+b*b)} ≈ ${f(d,1)} m`,{unit:'m',tol:tolT(d),pts:2,topic:'pyth',v:{a,b}}),
+      N('Ein Sprinter läuft die Diagonale mit 6 m pro Sekunde. Wie viele Sekunden braucht er? Runde auf eine Stelle nach dem Komma.',t,`t = s : v = ${f(d,1)} : 6 ≈ ${f(t,1)} s`,{unit:'s',tol:0.12,topic:'groessen',v:{d}})
+    ]};
+});
+CX('c_dose','geo','Konservendose',R=>{
+  const r=R.pick([3,4,5,6]),h=R.pick([8,10,12,15]),V=rd(Math.PI*r*r*h,0),Lt=rd(Math.PI*r*r*h/1000,2),M=rd(2*Math.PI*r*h,0);
+  return{intro:`Eine Konservendose hat die Form eines Zylinders mit dem Radius r = ${r} cm und der Höhe h = ${h} cm.`,fig:FG.zyl('r = '+r+' cm','h = '+h+' cm'),
+    parts:[
+      N('Berechne das Volumen der Dose in cm³. Runde auf ganze Zahlen.',V,`V = π · r² · h = π · ${r}² · ${h} ≈ ${f(V,0)} cm³`,{unit:'cm³',tol:Math.max(0.51,tolT(V)),pts:2,topic:'koerper',v:{r,h}}),
+      N('Wie viele Liter passen in die Dose? Runde auf zwei Stellen nach dem Komma.',Lt,`1 000 cm³ = 1 Liter\n${f(Math.PI*r*r*h,2)} : 1 000 ≈ ${f(Lt)} Liter`,{unit:'l',tol:0.0062,topic:'groessen',v:{r,h}}),
+      N('Um die Dose kommt ein Etikett (nur der Mantel, ohne Deckel und Boden). Wie groß ist das Etikett? Runde auf ganze Zahlen.',M,`M = 2 · π · r · h = 2 · π · ${r} · ${h} ≈ ${f(M,0)} cm²`,{unit:'cm²',tol:Math.max(0.51,tolT(M)),pts:2,topic:'koerper',v:{r,h}})
+    ]};
+});
+CX('c_spar','proz','Sparkonto',R=>{
+  const K=R.pick([1000,1500,2000,2500,3000,4000,5000]),p=R.pick([1.5,2,2.5,3,4]),Z1=K*p/100,m=R.pick([3,6,9]),Zm=rd(Z1*m/12,2);
+  return{intro:`Frau Kowalski legt ${eur(K)} auf einem Sparkonto an. Das Konto bringt ${f(p)} % Zinsen pro Jahr.`,fig:'',
+    parts:[
+      N('Wie viel Zinsen bekommt sie nach einem Jahr?',rd(Z1,2),`Z = K · p : 100 = ${f(K)} · ${f(p)} : 100 = ${eur(Z1)}`,{unit:'€',tol:0.011,topic:'prozent',v:{K,p}}),
+      N('Wie viel Geld hat sie dann auf dem Konto? (Die Zinsen bleiben auf dem Konto.)',rd(K+Z1,2),`${eur(K)} + ${eur(Z1)} = ${eur(K+Z1)}`,{unit:'€',tol:0.011,topic:'prozent',v:{K,p}}),
+      N(`Frau Kowalski hebt das Geld schon nach ${m} Monaten ab. Wie viel Zinsen bekommt sie für diese ${m} Monate?`,Zm,`Zinsen für 1 Jahr: ${eur(Z1)}\nFür ${m} Monate: ${f(Z1)} · ${m} : 12 = ${f(Z1*m/12,3)} € ≈ ${eur(Zm)}`,{unit:'€',tol:0.011,pts:2,topic:'prozent',v:{K,p,m}})
+    ]};
+});
+const CTXBY=Object.fromEntries(CTX.map(c=>[c.id,c]));
+
+/* ---------- Aufgaben bauen ---------- */
+function makeTask(rec){
+  const G=GEN[rec.g],lv=Math.min(G.hi,Math.max(G.lo,rec.lv)),t=G.fn(RNG(rec.seed),lv);
+  return{...t,g:G.id,lv,seed:rec.seed,topic:G.topic,nc:G.nc,ctx:null,label:''};
+}
+function makeCtx(rec){
+  const C=CTXBY[rec.c],x=C.fn(RNG(rec.seed));
+  return{id:C.id,title:C.title,intro:x.intro,fig:x.fig,parts:x.parts.map((p,i)=>({...p,g:null,lv:2,nc:false,card:p.topic,label:String.fromCharCode(97+i)+')'}))};
+}
+const LEVELS=['Basis','Standard','Profi'];
+const T1ORDER=['prozent','bruch','potenz','gleichung','linear','flaeche','koerper','pyth','groessen','dreisatz','stoch'];
+const poolFor=(topic,lv,nc)=>Object.values(GEN).filter(g=>(!topic||g.topic===topic)&&g.lo<=lv&&lv<=g.hi&&(!nc||g.nc));
+function pickT1(R){
+  const chosen=[],used=new Set(),topics=R.shuffle(T1ORDER);
+  let guard=0;
+  while(chosen.length<12&&guard++<200){
+    const tp=topics[chosen.length%topics.length],lv=R.pick([1,2,2]),pool=poolFor(tp,lv,true).filter(g=>!used.has(g.id));
+    if(!pool.length)continue;
+    const g=R.pick(pool);used.add(g.id);chosen.push({g:g.id,lv,seed:Math.floor(R.n()*4294967296)});
+  }
+  return chosen.sort((a,b)=>T1ORDER.indexOf(GEN[a.g].topic)-T1ORDER.indexOf(GEN[b.g].topic));
+}
+function pickTrain(topic,lv,n,R){
+  const pool=R.shuffle(poolFor(topic,lv,false)),out=[],seen=new Set();
+  for(let i=0;out.length<n&&i<n*6;i++){
+    const g=pool[i%pool.length],rec={g:g.id,lv,seed:Math.floor(R.n()*4294967296)},q=makeTask(rec).q;
+    if(seen.has(q))continue;seen.add(q);out.push(rec);
+  }
+  return out;
+}
+function pickT2(R){
+  const areas=R.shuffle(['geo','fkt','proz','stoch']).slice(0,3);
+  return areas.map(a=>({c:R.pick(CTX.filter(c=>c.area===a)).id,seed:Math.floor(R.n()*4294967296)}));
+}
+
+/* ---------- Antworten prüfen ---------- */
+function toNum(b){
+  if(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(b))b=b.replace(/\./g,'');
+  b=b.replace(',','.');
+  return /^\d+(\.\d+)?$/.test(b)?Number(b):null;
+}
+function parseNum(raw){
+  const s=String(raw).trim().replace(/[−–—]/g,'-').replace(/\s+/g,'');
+  const m=/^(-?)(\d[\d.,]*)(?:\/(\d+))?(.*)$/.exec(s);
+  if(!m)return null;
+  const [,sg,body,den,rest]=m;
+  if(rest&&!/^([A-Za-zÄÖÜäöüß€%°²³]{1,10}[23]?|(km|m)\/(h|s))$/.test(rest))return null;
+  const n=toNum(body);if(n===null)return null;
+  const sign=sg?-1:1;
+  if(den!==undefined){
+    if(!/^\d+$/.test(body)||Number(den)===0)return null;
+    return{v:sign*n/Number(den),frac:{n:Number(body),d:Number(den)}};
+  }
+  return{v:sign*n,frac:null};
+}
+function check(t,input){
+  if(t.type==='mc')return{ok:Number(input)===t.ok};
+  const p=parseNum(input);
+  if(!p)return{ok:false,bad:true};
+  if(Math.abs(p.v-t.a)>t.tol+1e-12)return{ok:false};
+  if(t.red&&p.frac&&gcd(p.frac.n,p.frac.d)!==1)return{ok:false,note:'Der Bruch ist richtig, aber noch nicht gekürzt.'};
+  return{ok:true};
+}
+
+/* ---------- Taschenrechner ---------- */
+function evalExpr(src){
+  let s=String(src).replace(/\s+/g,'').replace(/−/g,'-').replace(/[×·*]/g,'*').replace(/[÷:\/]/g,'/').replace(/,/g,'.').replace(/π/g,'(3.141592653589793)').replace(/√/g,'sqrt');
+  let i=0;
+  const peek=()=>s[i];
+  function num(){const m=/^\d*\.?\d+/.exec(s.slice(i));if(!m)throw new Error('Zahl erwartet');i+=m[0].length;return Number(m[0])}
+  function atom(){
+    if(peek()==='('){i++;const v=expr();if(peek()!==')')throw new Error('Klammer fehlt');i++;return v}
+    if(s.startsWith('sqrt',i)){i+=4;const v=atom();if(v<0)throw new Error('Wurzel aus negativer Zahl');return Math.sqrt(v)}
+    return num();
+  }
+  function pow(){const b=atom();if(peek()==='^'){i++;return Math.pow(b,unary())}return b}
+  function unary(){if(peek()==='-'){i++;return-unary()}if(peek()==='+'){i++;return unary()}return pow()}
+  function term(){
+    let v=unary();
+    for(;;){
+      const c=peek();
+      if(c==='*'){i++;v*=unary()}
+      else if(c==='/'){i++;const d=unary();if(d===0)throw new Error('Division durch 0');v/=d}
+      else if(c==='('||(c==='s'&&s.startsWith('sqrt',i)))v*=pow();
+      else return v;
+    }
+  }
+  function expr(){let v=term();for(;;){const c=peek();if(c==='+'){i++;v+=term()}else if(c==='-'){i++;v-=term()}else return v}}
+  if(!s)throw new Error('leer');
+  const v=expr();
+  if(i<s.length)throw new Error('unerwartetes Zeichen');
+  if(!Number.isFinite(v))throw new Error('keine Zahl');
+  return v;
+}
+
+/* ---------- Punkte, Stufen ---------- */
+const STUFEN=[{x:0,n:'Praktikum'},{x:100,n:'Ausbildung'},{x:300,n:'Gesellenprüfung'},{x:650,n:'Fachkraft'},{x:1100,n:'Meisterbrief'}];
+function stufe(xp){
+  let i=0;STUFEN.forEach((s,k)=>{if(xp>=s.x)i=k});
+  const cur=STUFEN[i],nx=STUFEN[i+1];
+  return{i,name:cur.n,next:nx?nx.n:null,from:cur.x,to:nx?nx.x:null,frac:nx?(xp-cur.x)/(nx.x-cur.x):1};
+}
+const baseXP=t=>t.g?[10,15,20][t.lv-1]:10*(t.pts||1);
+
+/* ---------- Abgabe-Code (Schüler → Lehrkraft) ---------- */
+const SALT='zp10-hs-nrw|';
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h>>>0}
+const b64u={
+  enc:s=>{const b=new TextEncoder().encode(s);let bin='';for(const x of b)bin+=String.fromCharCode(x);return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+};
+const sum6=p=>fnv(SALT+p).toString(36).padStart(6,'0').slice(-6);
+const CODE_RE=/ZP10-([A-Za-z0-9_-]{20,})\.([0-9a-z]{6})/g;
+function encodeSub(o){const p=b64u.enc(JSON.stringify(o));return'ZP10-'+p+'.'+sum6(p)}
+function decodeSub(code){
+  const m=/^ZP10-([A-Za-z0-9_-]{20,})\.([0-9a-z]{6})$/.exec(String(code).trim());
+  if(!m)return{err:'Format nicht erkannt'};
+  if(sum6(m[1])!==m[2])return{err:'Prüfsumme falsch: Code unvollständig oder verändert'};
+  let o;try{o=JSON.parse(b64u.dec(m[1]))}catch(e){return{err:'Code nicht lesbar'}}
+  if(!o||o.v!==1||!Array.isArray(o.x)||typeof o.n!=='string')return{err:'Unbekannte Version'};
+  return{o};
+}
+/* Lehrkraft rechnet selbst nach: Aufgaben aus Seed neu erzeugen, Antwort neu prüfen */
+function gradeSub(o){
+  return o.x.map(e=>{
+    let t,ans;
+    try{
+      if(typeof e[0]==='string'&&e[0][0]==='@'){
+        const cid=e[0].slice(1);if(!CTXBY[cid])throw 0;
+        const C=makeCtx({c:cid,seed:parseInt(e[1],36)}),p=C.parts[e[2]];if(!p)throw 0;
+        t={...p,ctx:{title:C.title,intro:C.intro,fig:C.fig}};ans=e[3];
+      }else{
+        if(!GEN[e[0]])throw 0;
+        t=makeTask({g:e[0],lv:e[1],seed:parseInt(e[2],36)});ans=e[3];
+      }
+    }catch(err){return{bad:true}}
+    ans=ans==null?'':String(ans);
+    const answered=ans!=='',r=answered?check(t,ans):{ok:false};
+    return{t,ans,answered,ok:!!r.ok,note:r.note||''};
+  });
+}
+
+</script>
+<script>
+'use strict';
+/* ZP10 Trainer · Oberfläche */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rich=s=>esc(s).replace(/\{(\d+)\|(\d+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>');
+const plain=s=>String(s).replace(/\{(\d+)\|(\d+)\}/g,'$1/$2');
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const IC={
+  check:'<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg>',
+  cross:'<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1.5M11.3 12h1.5M14.5 12H16M8 16h1.5M11.3 16h1.5M14.5 16H16"/></svg>',
+  card:'<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 4h11l3 3v13H5z M8 10h8M8 14h8M8 18h5"/></svg>',
+  arrow:'<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  back:'<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
+};
+const PEN_OK='<svg class="pen" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 26l10 11L41 9"/></svg>';
+const PEN_NO='<svg class="pen" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 11l26 26M37 11L11 37"/></svg>';
+
+/* ---------- Speicher (nur auf diesem Gerät) ---------- */
+const KEY='zp10trainer:v1',RUNKEY='zp10trainer:run';
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+const P=Object.assign({name:'',klasse:'',xp:0,hist:{},err:[],log:[],timer:true,lv:1},store.get(KEY)||{});
+const saveP=()=>store.set(KEY,P);
+
+/* ---------- Zustand ---------- */
+let nameErr=false,run=null,view='home',tasks=[],ctxCache={},sel=null,tool=null,calcExpr='',calcOut='',dlg=null,copy=null,flash='';
+const MODE={t1:'Teil 1 · ohne Taschenrechner',t2:'Teil 2 · mit Taschenrechner',train:'Training',fix:'Fehlerheft'};
+const isExam=()=>run&&(run.mode==='t1'||run.mode==='t2');
+const modeName=r=>r.mode==='train'?`Training · ${TNAME[r.topic]} · ${LEVELS[r.lv-1]}`:MODE[r.mode];
+const saveRun=()=>{if(run&&!run.done)store.set(RUNKEY,run);else store.del(RUNKEY)};
+
+function task(i){
+  if(tasks[i])return tasks[i];
+  const it=run.list[i];let t;
+  if(it.part===undefined)t=makeTask(it.rec);
+  else{
+    const k=it.rec.c+':'+it.rec.seed,C=ctxCache[k]||(ctxCache[k]=makeCtx(it.rec));
+    t={...C.parts[it.part],ctx:{title:C.title,intro:C.intro,fig:C.fig},grp:it.grp};
+  }
+  return tasks[i]=t;
+}
+const numLabel=(i)=>{const it=run.list[i];return it.part===undefined?String(i+1):it.grp+String.fromCharCode(97+it.part)};
+
+function startRun(mode,opt={}){
+  const R=RNG(seedNow());let list=[];
+  if(mode==='t1')list=pickT1(R).map(rec=>({rec}));
+  else if(mode==='t2')pickT2(R).forEach((rec,gi)=>{makeCtx(rec).parts.forEach((_,i)=>list.push({rec,part:i,grp:gi+1}))});
+  else if(mode==='train')list=pickTrain(opt.topic,opt.lv,8,R).map(rec=>({rec}));
+  else if(mode==='fix')list=[...P.err].sort((a,b)=>a.ok-b.ok).slice(0,8).map(e=>({rec:{g:e.g,lv:e.lv,seed:Math.floor(R.n()*4294967296)}}));
+  if(!list.length){view='home';render();return}
+  run={mode,topic:opt.topic||null,lv:opt.lv||null,list,ans:list.map(()=>null),i:0,t0:Date.now(),deadline:mode==='t1'&&P.timer?Date.now()+30*60000:null,streak:0,xp:0,done:false};
+  tasks=[];ctxCache={};sel=null;tool=null;calcExpr='';calcOut='';dlg=null;copy=null;
+  saveRun();view='task';render();window.scrollTo(0,0);
+}
+function resumeRun(saved){
+  run=saved;tasks=[];ctxCache={};sel=null;tool=null;dlg=null;
+  if(run.deadline&&Date.now()>=run.deadline)return finishRun(true);
+  view='task';render();
+}
+
+/* ---------- Statistik ---------- */
+function pushHist(topic,ok){const h=P.hist[topic]||(P.hist[topic]=[]);h.push(ok?1:0);while(h.length>10)h.shift()}
+function updErr(t,ok){
+  if(!t.g)return;
+  const k=t.g+'@'+t.lv,e=P.err.find(x=>x.k===k);
+  if(!ok){if(e)e.ok=0;else{P.err.push({k,g:t.g,lv:t.lv,ok:0});while(P.err.length>40)P.err.shift()}}
+  else if(e){e.ok++;if(e.ok>=2)P.err=P.err.filter(x=>x!==e)}
+}
+function record(t,a){
+  pushHist(t.topic,a.ok);
+  if(a.ok){
+    run.streak++;
+    let x=baseXP(t);
+    if(a.tries>1)x=Math.round(x/2);
+    if(a.hint)x=Math.round(x/2);
+    if(a.tries===1&&!a.hint)x+=Math.min(5,run.streak-1)*2;
+    a.xp=x;run.xp+=x;P.xp+=x;
+  }else{run.streak=0;a.xp=0}
+  updErr(t,a.ok);saveP();
+}
+
+/* ---------- Antworten ---------- */
+function readInput(){
+  const t=task(run.i);
+  if(t.type==='mc'){const r=document.querySelector('input[name="o"]:checked');return r?r.value:''}
+  const el=$('#inp');return el?el.value.trim():'';
+}
+function stash(){
+  if(!isExam()||view!=='task')return;
+  const v=readInput();
+  run.ans[run.i]=v===''?null:{v};
+  saveRun();
+}
+function go(i){stash();run.i=Math.max(0,Math.min(run.list.length-1,i));sel=null;dlg=null;render();window.scrollTo(0,0)}
+function ensureAns(){return run.ans[run.i]||(run.ans[run.i]={tries:0,hint:false})}
+function onSubmit(){
+  const t=task(run.i);
+  if(isExam()){
+    stash();
+    if(run.i<run.list.length-1)go(run.i+1);else{dlg='end';render()}
+    return;
+  }
+  let a=run.ans[run.i];
+  if(a&&a.final)return next();
+  const raw=readInput();
+  if(raw===''){flash='Bitte gib zuerst eine Antwort ein.';return renderTask()}
+  const r=check(t,raw);
+  if(r.bad){flash='Das ist keine Zahl. Schreibe zum Beispiel 12,5 oder 3/4.';return renderTask()}
+  a=ensureAns();a.tries++;a.v=raw;a.ok=r.ok;a.note=r.note||'';
+  if(r.ok||a.tries>=(t.type==='mc'?1:2)){a.final=true;record(t,a)}
+  saveRun();renderTask();
+}
+function next(){
+  if(run.i<run.list.length-1){run.i++;sel=null;render();window.scrollTo(0,0)}
+  else finishRun(false);
+}
+
+/* ---------- Abschluss ---------- */
+function finishRun(timeout){
+  if(isExam()&&view==='task'&&!timeout)stash();
+  const exam=isExam();let xp=0,pts=0,maxPts=0,right=0,count=0;
+  const res=run.list.map((it,i)=>{
+    const t=task(i),a=run.ans[i];
+    let ok=false,note='',answered=!!a&&a.v!==undefined&&a.v!==null&&a.v!=='';
+    if(exam){
+      if(answered){const r=check(t,a.v);ok=!!r.ok;note=r.note||''}
+      pushHist(t.topic,ok);updErr(t,ok);
+      if(ok)xp+=baseXP(t);
+    }else{
+      answered=!!(a&&a.final);ok=!!(a&&a.ok);note=a&&a.note||'';
+    }
+    if(exam||answered){count++;maxPts+=t.pts||1;if(ok){right++;pts+=t.pts||1}}
+    return{ok,answered,v:answered?a.v:null,note};
+  });
+  if(exam){xp+=20;P.xp+=xp}else xp=run.xp;
+  run.res=res;run.done=true;run.timeout=timeout;run.t1=Date.now();run.gain=xp;run.score={right,count,pts,maxPts};
+  const x=[];
+  run.list.forEach((it,i)=>{
+    const r=res[i];if(!exam&&!r.answered)return;
+    const ans=r.v==null?'':String(r.v).slice(0,24);
+    if(it.part===undefined)x.push([it.rec.g,task(i).lv,it.rec.seed.toString(36),ans]);
+    else x.push(['@'+it.rec.c,it.rec.seed.toString(36),it.part,ans]);
+  });
+  run.code=x.length?encodeSub({v:1,n:P.name.trim(),k:P.klasse,m:run.mode,tp:run.topic||'',lv:run.lv||0,d:Math.round(run.t1/60000),s:Math.round((run.t1-run.t0)/1000),to:timeout?1:0,x}):'';
+  P.log.unshift({d:run.t1,m:run.mode,topic:run.topic,lv:run.lv,right,count,pts,maxPts,sec:Math.round((run.t1-run.t0)/1000)});
+  P.log=P.log.slice(0,30);
+  saveP();store.del(RUNKEY);view='result';tool=null;dlg=null;copy=null;render();window.scrollTo(0,0);
+}
+
+/* ---------- Bausteine ---------- */
+function meter(topic){
+  const h=P.hist[topic]||[],ok=h.filter(Boolean).length;
+  const boxes=Array.from({length:10},(_,i)=>{const v=h[i];return`<i class="${v===1?'y':v===0?'n':''}"></i>`}).join('');
+  let st='neu',cls='';
+  if(h.length>=5){const r=ok/h.length;if(r>=0.8){st='sicher';cls='st-ok'}else if(r>=0.5){st='wackelig';cls='st-mid'}else{st='üben';cls='st-low'}}
+  return`<span class="meter" role="img" aria-label="Letzte ${h.length} Antworten: ${ok} richtig">${boxes}</span><span class="st ${cls}">${st}</span>`;
+}
+function stufeBox(){
+  const s=stufe(P.xp);
+  return`<div class="stufe"><p class="eyebrow">Stufe ${s.i+1} von ${STUFEN.length}</p><h2>${esc(s.name)}</h2>
+  <div class="xpbar" role="img" aria-label="${Math.round(s.frac*100)} Prozent bis zur nächsten Stufe"><i style="width:${Math.round(s.frac*100)}%"></i></div>
+  <p class="mut">${P.xp} Punkte${s.next?` · noch ${s.to-P.xp} bis „${esc(s.next)}“`:' · höchste Stufe erreicht'}</p></div>`;
+}
+
+/* ---------- Startseite ---------- */
+function homeView(){
+  const saved=store.get(RUNKEY),valid=saved&&!saved.done&&Array.isArray(saved.list)&&saved.list.length&&saved.list.every(it=>it.part!==undefined?CTXBY[it.rec.c]:GEN[it.rec.g]);
+  const nErr=P.err.length;
+  const log=P.log.slice(0,5).map(l=>{
+    const d=new Date(l.d).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    const nm=l.m==='train'?`Training · ${TNAME[l.topic]||''}`:MODE[l.m];
+    return`<li><span>${esc(d)}</span><span>${esc(nm)}</span><b>${l.m==='t2'?`${l.pts}/${l.maxPts} Punkte`:`${l.right}/${l.count}`}</b></li>`;
+  }).join('');
+  return`<header class="top wrap"><div class="brand"><span class="logo">ZP10</span><span class="brand-t">Mathe-Trainer · Klasse 10</span></div></header>
+  <main class="wrap home">
+  ${valid?`<div class="resume" role="status"><div><b>Du hast etwas angefangen:</b> ${esc(modeName(saved))}, Aufgabe ${saved.i+1} von ${saved.list.length}.</div><div class="acts"><button class="btn pri" data-act="resume">Fortsetzen</button><button class="btn" data-act="drop">Verwerfen</button></div></div>`:''}
+  <section class="hello">
+    <div class="who">
+      <h1>Fit für die ZP10</h1>
+      <p class="lead">Übe wie in der Prüfung: erst ohne Taschenrechner, dann mit Sachaufgaben. Jeder Fehler kommt ins Fehlerheft und wird wiederholt.</p>
+      <div class="idrow">
+        <div><label for="nm" class="eyebrow">Vor- und Nachname</label>
+        <input id="nm" class="nm" value="${esc(P.name)}" placeholder="z. B. Elif Kaya" maxlength="40" autocomplete="off" spellcheck="false" ${nameErr?'aria-invalid="true" aria-describedby="nmerr"':''}></div>
+        <div><label for="kl" class="eyebrow">Klasse</label>
+        <input id="kl" class="nm kl" value="${esc(P.klasse)}" placeholder="10a" maxlength="10" autocomplete="off" spellcheck="false"></div>
+      </div>
+      ${nameErr?'<p class="err" id="nmerr">Bitte trage zuerst deinen Vor- und Nachnamen ein. Deine Lehrerin braucht ihn, um dein Ergebnis zuzuordnen.</p>':''}
+      <p class="mut small">Dein Fortschritt bleibt nur in diesem Browser. Andere sehen ihn nicht. Deine Lehrerin bekommt nur den Abgabe-Code, den du ihr schickst.</p>
+    </div>
+    ${stufeBox()}
+  </section>
+  <section class="missions" aria-label="Prüfungsteile">
+    <article class="mis">
+      <p class="eyebrow">Prüfungsteil 1</p><h2>Ohne Taschenrechner</h2>
+      <p>12 kurze Aufgaben aus allen Themen. Wie in der ZP10: kein Taschenrechner, keine Formelsammlung. Die Lösungen siehst du erst nach dem Abgeben.</p>
+      <label class="tog"><input type="checkbox" id="tmr" ${P.timer?'checked':''}> Mit Zeit: 30 Minuten</label>
+      <button class="btn pri" data-act="start" data-m="t1">Teil 1 starten ${IC.arrow}</button>
+    </article>
+    <article class="mis">
+      <p class="eyebrow">Prüfungsteil 2</p><h2>Mit Taschenrechner</h2>
+      <p>3 Sachaufgaben mit Teilaufgaben a), b), c). Der Taschenrechner und die Merkkarte sind erlaubt. Die Zeit läuft mit, ohne Limit.</p>
+      <button class="btn pri" data-act="start" data-m="t2">Teil 2 starten ${IC.arrow}</button>
+    </article>
+    <article class="mis mis-fix">
+      <p class="eyebrow">Fehlerheft</p><h2>${nErr?`${nErr} Aufgabe${nErr>1?'n':''} offen`:'Keine Fehler offen'}</h2>
+      <p>Falsche Aufgaben kommen mit neuen Zahlen wieder. Zweimal richtig, dann ist die Aufgabe erledigt.</p>
+      <button class="btn" data-act="start" data-m="fix" ${nErr?'':'disabled'}>Fehler üben ${IC.arrow}</button>
+    </article>
+  </section>
+  <section class="train" aria-labelledby="trh">
+    <div class="train-h">
+      <div><h2 id="trh">Training nach Thema</h2><p class="mut">8 Aufgaben mit sofortiger Rückmeldung und Rechenweg. Die Kästchen zeigen deine letzten 10 Antworten.</p></div>
+      <div class="seg" role="group" aria-label="Niveau">${LEVELS.map((l,i)=>`<button data-act="lv" data-lv="${i+1}" aria-pressed="${P.lv===i+1}">${l}</button>`).join('')}</div>
+    </div>
+    <div class="topics">${TOPICS.map(t=>`<button class="topic" data-act="train" data-t="${t.id}"><span class="tn">${esc(t.n)}</span><span class="td">${esc(t.d)}</span><span class="tm">${meter(t.id)}</span></button>`).join('')}</div>
+  </section>
+  <section class="info">
+    <div>
+      <h2>Was in der ZP10 erlaubt ist</h2>
+      <dl class="rules"><dt>Teil 1</dt><dd>Nur Zirkel und Geodreieck. Kein Taschenrechner, keine Formelsammlung.</dd><dt>Teil 2</dt><dd>Taschenrechner, Formelsammlung, Zirkel und Geodreieck.</dd></dl>
+      <p class="mut small">Quelle: <a href="https://www.standardsicherung.schulministerium.nrw.de/cms/zentrale-pruefungen-10/" target="_blank" rel="noopener">QUA-LiS NRW, Vorgaben zur ZP10 Mathematik (EESA)</a>. Alle Aufgaben hier sind Übungsaufgaben, keine Original-Prüfungsaufgaben.</p>
+    </div>
+    <div>
+      <h2>Letzte Übungen</h2>
+      ${log?`<ul class="log">${log}</ul>`:'<p class="mut">Noch keine Übung abgeschlossen.</p>'}
+      <div class="reset">${dlg==='reset'?`<span>Name, Punkte, Fehlerheft und offene Übungen auf diesem Gerät wirklich löschen?</span><button class="btn danger" data-act="reset-yes">Ja, löschen</button><button class="btn" data-act="reset-no">Abbrechen</button>`:`<button class="lnk" data-act="reset">Neues Kind an diesem Gerät? Alles löschen</button>`}</div>
+    </div>
+  </section>
+  </main>`;
+}
+
+/* ---------- Aufgabe ---------- */
+function toolsHTML(t){
+  const exam=isExam(),fin=!exam&&run.ans[run.i]&&run.ans[run.i].final;
+  const calcOK=!t.nc,cardOK=run.mode!=='t1';
+  const calcWhy=run.mode==='t1'?'In Teil 1 nicht erlaubt.':'Diese Aufgabe löst du ohne Taschenrechner.';
+  let h=`<div class="tbtns">
+    <button class="tbtn" data-act="tool" data-tool="calc" ${calcOK?'':'disabled'} aria-pressed="${tool==='calc'}">${IC.calc} Taschenrechner</button>
+    <button class="tbtn" data-act="tool" data-tool="card" ${cardOK?'':'disabled'} aria-pressed="${tool==='card'}">${IC.card} Merkkarte</button></div>`;
+  const notes=[];
+  if(!calcOK)notes.push(calcWhy);
+  if(!cardOK)notes.push('Merkkarte: in Teil 1 nicht erlaubt.');
+  if(cardOK&&run.mode!=='t2'&&!fin)notes.push('Merkkarte vor dem Antworten: halbe Punkte.');
+  if(notes.length)h+=`<p class="mut small">${notes.map(esc).join('<br>')}</p>`;
+  if(tool==='calc'&&calcOK){
+    const keys=['7','8','9','÷','(','4','5','6','×',')','1','2','3','−','^','0',',','π','+','√','C','⌫'];
+    h+=`<div class="panel calc"><label class="sr" for="cx">Rechnung</label><input id="cx" class="cx" value="${esc(calcExpr)}" autocomplete="off" spellcheck="false" placeholder="z. B. 3,5 · 2^2">
+      <output class="co" id="co" aria-live="polite">${calcOut?esc(calcOut):'&nbsp;'}</output>
+      <div class="keys">${keys.map(k=>`<button type="button" data-act="ck" data-k="${esc(k)}" aria-label="${k==='⌫'?'Löschen':k==='C'?'Alles löschen':esc(k)}">${esc(k)}</button>`).join('')}<button type="button" class="eq" data-act="ck" data-k="=">=</button>${t.type==='num'&&!fin?'<button type="button" class="take" data-act="take">Ergebnis übernehmen</button>':''}</div></div>`;
+  }
+  if(tool==='card'&&cardOK){
+    const c=CARDS[t.topic]||[];
+    h+=`<div class="panel mk"><p class="eyebrow">Merkkarte</p><h3>${esc(TNAME[t.topic]||'')}</h3><dl>${c.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><p class="mut small">Eigene Kurzfassung. In der Prüfung nutzt du deine Formelsammlung.</p></div>`;
+  }
+  return h;
+}
+function renderTools(){const el=$('#tools');if(el)el.innerHTML=toolsHTML(task(run.i))}
+
+function taskView(){
+  const t=task(run.i),exam=isExam(),n=run.list.length,a=run.ans[run.i],fin=!exam&&a&&a.final;
+  const answeredN=run.ans.filter(Boolean).length;
+  const bar=`<div class="bar"><div class="bar-in">
+    <button class="lnk" data-act="${exam?'pause':'quit'}">${IC.back} ${exam?'Pause':'Beenden'}</button>
+    <div class="bar-mid"><b>${esc(modeName(run))}</b><span>Aufgabe ${run.i+1} von ${n}</span></div>
+    <div class="bar-r">${run.deadline?`<span class="clock" id="clock" role="timer" aria-label="Restzeit">${mmss((run.deadline-Date.now())/1000)}</span>`:run.mode==='t2'?`<span class="clock soft" id="clock" aria-label="Bisherige Zeit">${mmss((Date.now()-run.t0)/1000)}</span>`:`<span class="pts"><b>+${run.xp}</b> Punkte${run.streak>=2?` · Serie ${run.streak}`:''}</span>`}
+    ${exam?`<button class="btn small" data-act="end">Abgeben</button>`:''}</div></div>
+    ${exam?`<nav class="chips" aria-label="Aufgaben">${run.list.map((_,i)=>`<button class="chip-n ${run.ans[i]?'done':''} ${i===run.i?'cur':''}" data-act="go" data-i="${i}" aria-label="Aufgabe ${numLabel(i)}${run.ans[i]?', bearbeitet':''}" ${i===run.i?'aria-current="step"':''}>${numLabel(i)}</button>`).join('')}</nav>`
+      :`<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${run.ans.filter(x=>x&&x.final).length}"><i style="width:${run.ans.filter(x=>x&&x.final).length/n*100}%"></i></div>`}</div>`;
+  const prefill=exam&&a?a.v:(!exam&&a&&a.v!==undefined?a.v:'');
+  let ctl='';
+  if(t.type==='mc'){
+    const chosen=exam?(a?String(a.v):''):(a&&a.v!==undefined?String(a.v):(sel!==null?String(sel):''));
+    ctl=`<fieldset class="opts"><legend class="sr">Antwort auswählen</legend>${t.opts.map((o,i)=>{
+      let st='';if(fin){if(i===t.ok)st='right';else if(String(i)===chosen)st='wrong'}
+      return`<label class="opt ${st}"><input type="radio" name="o" value="${i}" ${chosen===String(i)?'checked':''} ${fin?'disabled':''}><span class="k">${'ABCD'[i]}</span><span class="ot">${rich(o)}</span></label>`}).join('')}</fieldset>
+      ${fin?'':'<p class="mut small">Tipp: Tasten 1 bis 4 wählen eine Antwort.</p>'}`;
+  }else{
+    ctl=`<div class="ansrow"><label class="sr" for="inp">Deine Antwort</label><input id="inp" class="inp" inputmode="decimal" autocomplete="off" spellcheck="false" value="${esc(prefill)}" ${fin?'disabled':''} aria-describedby="hint"><span class="unit">${esc(t.unit)}</span></div>
+      <p class="mut small" id="hint">${t.red?'Bruch mit Schrägstrich eingeben, zum Beispiel 3/4.':'Komma oder Punkt, zum Beispiel 2,5. Die Einheit musst du nicht schreiben.'}</p>`;
+  }
+  let btns='';
+  if(exam){
+    btns=`<button type="button" class="btn" data-act="prev" ${run.i===0?'disabled':''}>${IC.back} Zurück</button>
+      <button type="submit" class="btn pri">${run.i<n-1?`Speichern und weiter ${IC.arrow}`:'Speichern und abgeben'}</button>`;
+  }else btns=fin?`<button type="submit" class="btn pri" id="nextb">${run.i<n-1?`Weiter ${IC.arrow}`:'Zur Auswertung'}</button>`:`<button type="submit" class="btn pri">Prüfen</button>`;
+  let fb='';
+  if(flash){fb=`<div class="fb info">${esc(flash)}</div>`;flash=''}
+  else if(!exam&&a&&a.tries){
+    if(a.final&&a.ok)fb=`<div class="fb ok">${PEN_OK}<div><b>Richtig!</b> +${a.xp} Punkte${a.tries>1?' (zweiter Versuch)':''}${run.streak>=3?` · ${run.streak} richtig in Folge`:''}
+      <details><summary>Rechenweg ansehen</summary><div class="sol">${rich(t.sol)}</div></details></div></div>`;
+    else if(a.final)fb=`<div class="fb bad">${PEN_NO}<div><b>Leider falsch.</b> ${esc(a.note||'')} Richtige Antwort: <b>${rich(ansText(t))}</b>
+      <div class="sol">${rich(t.sol)}</div>${t.g?'<p class="mut small">Diese Aufgabe kommt ins Fehlerheft.</p>':''}</div></div>`;
+    else fb=`<div class="fb bad"><div><b>Noch nicht richtig.</b> ${esc(a.note||'')} Prüfe deine Rechnung und versuche es noch einmal.${run.mode!=='t1'&&!t.nc?' Der Taschenrechner hilft.':''}</div></div>`;
+  }
+  const lvChip=t.g?`<span class="chip">${LEVELS[t.lv-1]}</span>`:`<span class="chip">${t.pts} Punkt${t.pts>1?'e':''}</span>`;
+  const sheet=`<article class="sheet" aria-labelledby="tq">
+    <span class="no" aria-hidden="true">${numLabel(run.i)}</span>
+    <header class="sh-h"><span class="tp">${esc(TNAME[t.topic]||'')}</span><span class="chip ${t.nc?'nc':'tr'}">${t.nc?'ohne Taschenrechner':'mit Taschenrechner'}</span>${lvChip}</header>
+    ${t.ctx?`<section class="ctx"><h2>${esc(t.ctx.title)}</h2><p>${rich(t.ctx.intro)}</p>${t.ctx.fig||''}</section>`:''}
+    <p class="task-q" id="tq">${t.label?`<b class="lbl">${esc(t.label)}</b> `:''}${rich(t.q)}</p>
+    ${t.fig||''}
+    <form id="af" autocomplete="off" novalidate>${ctl}<div class="acts">${btns}</div></form>
+    <div id="fb" aria-live="polite">${fb}</div>
+  </article>`;
+  const dlgH=dlg==='end'?`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="dlg-in">
+      <h2 id="dlgt">Abgeben?</h2><p>${n-answeredN>0?`Du hast ${n-answeredN} von ${n} Aufgaben noch nicht beantwortet. Offene Aufgaben zählen als falsch.`:'Alle Aufgaben sind bearbeitet.'}</p>
+      <div class="acts"><button class="btn pri" data-act="end-yes" id="dlgok">Jetzt abgeben</button><button class="btn" data-act="end-no">Weiter bearbeiten</button></div></div></div>`
+    :dlg==='quit'?`<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div class="dlg-in">
+      <h2 id="dlgt">Training beenden?</h2><p>${run.ans.some(x=>x&&x.final)?'Du bekommst eine Auswertung für die bearbeiteten Aufgaben.':'Du hast noch keine Aufgabe bearbeitet.'}</p>
+      <div class="acts"><button class="btn pri" data-act="quit-yes" id="dlgok">Beenden</button><button class="btn" data-act="quit-no">Weitermachen</button></div></div></div>`:'';
+  return`${bar}<main class="wrap tgrid">${sheet}<aside class="tools" id="tools" aria-label="Hilfsmittel">${toolsHTML(t)}</aside></main>${dlgH}`;
+}
+function renderTask(){
+  app.innerHTML=taskView();
+  const a=run.ans[run.i];
+  if(dlg){const b=$('#dlgok');if(b)b.focus();return}
+  if(!isExam()&&a&&a.final){const b=$('#nextb');if(b)b.focus({preventScroll:true});return}
+  const inp=$('#inp');if(inp&&!inp.disabled){inp.focus({preventScroll:true});inp.select()}
+  else{const r=document.querySelector('input[name="o"]:checked')||document.querySelector('input[name="o"]');if(r&&!r.disabled)r.focus({preventScroll:true})}
+}
+
+/* ---------- Auswertung ---------- */
+function verdict(p){
+  if(p>=0.85)return'Stark. Das sitzt.';
+  if(p>=0.6)return'Gut. Du bist auf dem richtigen Weg.';
+  if(p>=0.4)return'Ein Anfang. Übe die Themen unten gezielt.';
+  return'Hier ist noch viel zu üben. Starte mit dem Training nach Thema.';
+}
+function topicRows(){
+  const m={};
+  run.list.forEach((_,i)=>{const t=task(i),r=run.res[i];if(!r.answered&&!isExam())return;const k=t.topic;(m[k]||(m[k]={r:0,n:0}));m[k].n++;if(r.ok)m[k].r++});
+  return TOPICS.filter(t=>m[t.id]).map(t=>({id:t.id,name:t.n,...m[t.id]}));
+}
+function resultText(){
+  const s=run.score,d=new Date(run.t1).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+  const rows=topicRows().map(r=>`${r.name} ${r.r}/${r.n}`).join(', ');
+  return[`ZP10 Mathe-Trainer: Ergebnis`,`Name: ${P.name||'ohne Namen'}${P.klasse?' ('+P.klasse+')':''}`,`Datum: ${d}`,`Übung: ${modeName(run)}`,
+    run.mode==='t2'?`Ergebnis: ${s.pts} von ${s.maxPts} Punkten (${Math.round(s.pts/Math.max(1,s.maxPts)*100)} %)`:`Ergebnis: ${s.right} von ${s.count} richtig (${Math.round(s.right/Math.max(1,s.count)*100)} %)`,
+    `Zeit: ${mmss((run.t1-run.t0)/1000)} min${run.timeout?' (Zeit abgelaufen)':''}`,`Themen: ${rows}`].join('\n');
+}
+function resultView(){
+  const s=run.score,exam=isExam(),frac=run.mode==='t2'?s.pts/Math.max(1,s.maxPts):s.right/Math.max(1,s.count);
+  const rows=topicRows();
+  const weak=rows.filter(r=>r.r/r.n<0.7);
+  const items=run.list.map((_,i)=>{
+    const t=task(i),r=run.res[i];if(!exam&&!r.answered)return'';
+    const your=r.v===null?'keine Antwort':t.type==='mc'?t.opts[Number(r.v)]:r.v+(t.unit&&!/[a-zA-Z€%°²³]$/.test(r.v)?' '+t.unit:'');
+    return`<details class="rv ${r.ok?'ok':'bad'}"><summary><span class="rv-m">${r.ok?IC.check:IC.cross}<span class="sr">${r.ok?'richtig':'falsch'}</span></span><span class="rv-n">${numLabel(i)}</span><span class="rv-t">${esc(TNAME[t.topic])}</span><span class="rv-q">${esc(plain(t.q).split('\n')[0].slice(0,90))}${plain(t.q).length>90?' …':''}</span></summary>
+      <div class="rv-b">${t.ctx&&t.label==='a)'?`<p class="mut">${rich(t.ctx.intro)}</p>${t.ctx.fig||''}`:t.ctx?`<p class="mut">${esc(t.ctx.title)}: siehe Teilaufgabe a)</p>`:''}<p class="task-q small-q">${t.label?`<b>${esc(t.label)}</b> `:''}${rich(t.q)}</p>${t.fig||''}
+      <p>Deine Antwort: <b>${rich(String(your))}</b>${r.note?` <span class="mut">(${esc(r.note)})</span>`:''}</p><p>Richtig: <b>${rich(ansText(t))}</b></p><div class="sol">${rich(t.sol)}</div></div></details>`;
+  }).join('');
+  const st=stufe(P.xp);
+  return`<header class="top wrap"><div class="brand"><span class="logo">ZP10</span><span class="brand-t">Mathe-Trainer · Klasse 10</span></div></header>
+  <main class="wrap res">
+    <section class="res-head">
+      <div>
+        <p class="eyebrow">Auswertung · ${esc(modeName(run))}</p>
+        <p class="score">${run.mode==='t2'?`${s.pts}<small> von ${s.maxPts} Punkten</small>`:`${s.right}<small> von ${s.count} richtig</small>`}</p>
+        <p class="verdict">${esc(verdict(frac))}${run.timeout?' Die Zeit war abgelaufen.':''}</p>
+        <div class="acts">
+          <button class="btn pri" data-act="again">Noch einmal</button>
+          <button class="btn" data-act="home">Zur Startseite</button>
+        </div>
+      </div>
+      <dl class="stats">
+        <div><dt>Zeit</dt><dd>${mmss((run.t1-run.t0)/1000)}</dd></div>
+        <div><dt>Punkte</dt><dd>+${run.gain}</dd></div>
+        <div><dt>Stufe</dt><dd>${esc(st.name)}</dd></div>
+        <div><dt>Fehlerheft</dt><dd>${P.err.length} offen</dd></div>
+      </dl>
+    </section>
+    ${run.code?`<section class="handin" aria-labelledby="hih">
+      <div class="hi-t"><p class="eyebrow">Für deine Lehrerin</p><h2 id="hih">Dein Abgabe-Code</h2>
+      <ol class="steps"><li>Tippe auf <b>Code kopieren</b>.</li><li>Öffne die Aufgabe deiner Lehrerin (Classroom, Teams oder E-Mail).</li><li>Füge den Code mit <kbd>Strg</kbd> + <kbd>V</kbd> ein und schicke ihn ab.</li></ol>
+      <p class="mut small">Im Code stehen dein Name (${esc(P.name)}${P.klasse?', '+esc(P.klasse):''}), deine Antworten und die Zeit. Sonst nichts.</p></div>
+      <div class="hi-c"><label for="cpy" class="sr">Abgabe-Code</label><textarea id="cpy" class="cpy" rows="5" readonly>${esc(run.code)}</textarea>
+      <div class="acts"><button class="btn pri" data-act="copy">Code kopieren</button>${copy==='ok'?'<span class="okmsg" role="status">✓ Kopiert. Jetzt einfügen und abschicken.</span>':''}${copy==='fail'?'<span class="mut small" role="status">Kopieren ging nicht. Der Code ist markiert: drücke Strg + C.</span>':''}</div></div>
+    </section>`:''}
+    <section class="res-topics"><h2>Nach Themen</h2>
+      <div class="ttable">${rows.map(r=>`<div class="trow"><span>${esc(r.name)}</span><span class="tbar" role="img" aria-label="${r.r} von ${r.n} richtig"><i style="width:${r.r/r.n*100}%"></i></span><b>${r.r}/${r.n}</b>${r.r/r.n<0.7?`<button class="btn small" data-act="train" data-t="${r.id}">Üben</button>`:'<span></span>'}</div>`).join('')}</div>
+      ${weak.length?`<p class="mut small">„Üben“ startet ein Training auf dem Niveau ${LEVELS[P.lv-1]}.</p>`:''}
+    </section>
+    <section class="res-items"><h2>Alle Aufgaben mit Rechenweg</h2>${items}</section>
+  </main>`;
+}
+
+/* ---------- Rendern ---------- */
+function render(){
+  if(view==='task'&&run&&!run.done)return renderTask();
+  if(view==='result'&&run&&run.done){app.innerHTML=resultView();return}
+  view='home';app.innerHTML=homeView();
+}
+
+function needName(){
+  if(P.name.trim().length>=2){nameErr=false;return false}
+  nameErr=true;view='home';render();const n=$('#nm');if(n){n.scrollIntoView({block:'center'});n.focus()}
+  return true;
+}
+/* ---------- Taschenrechner ---------- */
+function calcKey(k){
+  const cx=$('#cx');if(cx)calcExpr=cx.value;
+  if(k==='C'){calcExpr='';calcOut=''}
+  else if(k==='⌫')calcExpr=calcExpr.slice(0,-1);
+  else if(k==='='){try{calcOut='= '+f(evalExpr(calcExpr),8)}catch(e){calcOut='Fehler: '+e.message}}
+  else calcExpr+=k==='√'?'√(':k;
+  renderTools();const n=$('#cx');if(n){n.focus({preventScroll:true});n.setSelectionRange(n.value.length,n.value.length)}
+}
+
+/* ---------- Ereignisse ---------- */
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
+  const act=b.dataset.act;
+  switch(act){
+    case'start':if(needName())break;startRun(b.dataset.m);break;
+    case'train':if(view==='home'&&needName())break;startRun('train',{topic:b.dataset.t,lv:P.lv});break;
+    case'lv':P.lv=Number(b.dataset.lv);saveP();render();break;
+    case'resume':{const s=store.get(RUNKEY);if(s)resumeRun(s);break}
+    case'drop':store.del(RUNKEY);render();break;
+    case'reset':dlg='reset';render();break;
+    case'reset-no':dlg=null;render();break;
+    case'reset-yes':store.del(KEY);store.del(RUNKEY);Object.assign(P,{name:'',klasse:'',xp:0,hist:{},err:[],log:[],timer:true,lv:1});dlg=null;render();break;
+    case'pause':stash();view='home';tool=null;render();window.scrollTo(0,0);break;
+    case'quit':dlg='quit';render();break;
+    case'quit-no':dlg=null;render();break;
+    case'quit-yes':dlg=null;if(run.ans.some(x=>x&&x.final))finishRun(false);else{run=null;store.del(RUNKEY);view='home';render()}break;
+    case'end':stash();dlg='end';render();break;
+    case'end-no':dlg=null;render();break;
+    case'end-yes':dlg=null;finishRun(false);break;
+    case'go':go(Number(b.dataset.i));break;
+    case'prev':go(run.i-1);break;
+    case'tool':{
+      const tl=b.dataset.tool;tool=tool===tl?null:tl;
+      if(tool==='card'&&!isExam()){const a=ensureAns();if(!a.final)a.hint=true;saveRun()}
+      renderTools();if(tool==='calc'){const c=$('#cx');if(c)c.focus({preventScroll:true})}
+      break;
+    }
+    case'ck':calcKey(b.dataset.k);break;
+    case'take':{const i=$('#inp');if(i&&calcOut.startsWith('= ')){i.value=calcOut.slice(2).replace(/\./g,'');i.focus()}break}
+    case'again':startRun(run.mode,{topic:run.topic,lv:run.lv});break;
+    case'home':view='home';render();window.scrollTo(0,0);break;
+    case'copy':{
+      const txt=run.code||resultText();
+      const done=ok=>{copy=ok?'ok':'fail';const y=window.scrollY;render();window.scrollTo(0,y);const t=$('#cpy');if(t&&!ok){t.focus();t.select()}};
+      try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>done(false))}catch(err){done(false)}
+      break;
+    }
+  }
+});
+app.addEventListener('focusin',e=>{if(e.target.id==='cpy')e.target.select()});
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='af')onSubmit()});
+app.addEventListener('change',e=>{
+  if(e.target.name==='o')sel=Number(e.target.value);
+  if(e.target.id==='tmr'){P.timer=e.target.checked;saveP()}
+});
+app.addEventListener('input',e=>{
+  if(e.target.id==='nm'){P.name=e.target.value.slice(0,40);saveP();if(nameErr&&P.name.trim().length>=2){nameErr=false;const x=$('#nmerr');if(x)x.remove();e.target.removeAttribute('aria-invalid')}}
+  if(e.target.id==='kl'){P.klasse=e.target.value.slice(0,10).trim();saveP()}
+  if(e.target.id==='cx')calcExpr=e.target.value;
+});
+document.addEventListener('keydown',e=>{
+  if(view!=='task'||!run)return;
+  if(e.target.id==='cx'){if(e.key==='Enter'){e.preventDefault();calcKey('=')}return}
+  if(dlg&&e.key==='Escape'){dlg=null;render();return}
+  if(e.key==='Escape'&&tool){tool=null;renderTools();return}
+  const t=task(run.i);
+  if(t.type==='mc'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-4]$/.test(e.key)&&e.target.id!=='inp'){
+    const r=document.querySelector(`input[name="o"][value="${Number(e.key)-1}"]`);
+    if(r&&!r.disabled){r.checked=true;sel=Number(e.key)-1;r.focus();e.preventDefault()}
+  }
+  if(e.key==='Enter'&&e.target.name==='o'){e.preventDefault();onSubmit()}
+});
+setInterval(()=>{
+  if(view!=='task'||!run||run.done)return;
+  const el=$('#clock');
+  if(run.deadline){
+    const left=(run.deadline-Date.now())/1000;
+    if(el){el.textContent=mmss(left);el.classList.toggle('low',left<=300)}
+    if(left<=0)finishRun(true);
+  }else if(run.mode==='t2'&&el)el.textContent=mmss((Date.now()-run.t0)/1000);
+},1000);
+
+/* ---------- Start ---------- */
+function boot(d){
+  if(d&&d.run&&d.run.list){run=d.run;view=d.view||'home';tasks=[];ctxCache={}}
+  render();
+}
+try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>({run,view}))}catch(e){}
+try{window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(boot):boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{})}catch(e){boot({})}
+
+</script>
+</body>
+</html>
